@@ -1,23 +1,15 @@
-# Photo Marker — Live WYSIWYG Timestamp & Geotag
+# Photo Marker — Multi-Theme Live WYSIWYG Timestamp & Geotag
 
-Aplikasi web sederhana tanpa login & tanpa registrasi untuk memasang marker *timestamp* dan *geotag* bergaya Timemark secara otomatis pada foto, lengkap dengan editor teks **Live WYSIWYG** langsung di atas foto.
+Aplikasi web untuk memasang marker *timestamp*, *geotag*, peta, dan sensor cuaca secara otomatis pada foto, dilengkapi pengaman **PIN Akses (SHA-256)** serta editor teks **Live WYSIWYG** langsung di atas foto.
 
 **Demo Live (GitHub Pages):** https://ai256sha-lgtm.github.io/photomarker/
 
 ## Fitur Utama
-- **Upload Foto Otomatis Pasang Marker**: Mendukung **`.HEIC` / `.HEIF` (iPhone)**, **JPG**, **PNG**, dan **WebP** melalui tombol upload, *drag & drop*, atau `Ctrl+V`.
-- **Edit Live WYSIWYG**: Klik langsung semua elemen teks di atas foto (jam, tanggal, hari, alamat, *Coordinate*, *Altitude*, *Photo Code*, label peta, hingga watermark kanan & bawah) untuk mengedit secara *real-time*.
-- **Waktu Sekarang & Custom Waktu**: Isi jam/tanggal saat ini dengan 1 klik atau pilih tanggal & jam bebas lewat kalender *Custom Waktu* (format Inggris maupun Indonesia).
-- **Update Peta & Lokasi Otomatis via API Gratis (Tanpa API Key)**:
-  - **GPS Saya**: Ambil titik GPS perangkat saat ini.
-  - **Cari Lokasi & Peta**: Cari nama jalan/gedung/kota untuk memperbarui gambar peta jalan (**Apple Style OSM**, **OpenStreetMap**, atau **Satelit**), teks alamat, koordinat, dan *altitude* secara otomatis.
-- **Kompresi & Pengaturan Ukuran Output**: Ekspor ke **JPG**, **WebP**, atau **PNG** dengan preset kualitas, batas resolusi, atau **batas ukuran maksimal file (KB)** otomatis beserta estimasi ukuran *live*.
-
-## Cara Menjalankan
-Cukup buka `index.html` melalui server statis lokal (atau aktifkan **GitHub Pages** langsung dari repositori ini):
-
-```bash
-python3 -m http.server 8123
-```
-
-Lalu buka `http://127.0.0.1:8123/` di browser.
+- **Pengaman PIN Akses (SHA-256)**: Layar kunci PIN sebelum masuk aplikasi (kode PIN dienkripsi hash SHA-256 + *salt*).
+- **2 Pilihan Tema Marker (Otomatis Menyesuaikan Foto Portrait & Landscape)**:
+  - **Tema 1 (Gaya Timemark)**: Mini-map Apple Maps + sorot kompas hijau, jam besar condensed, garis emas, kartu koordinat & *altitude* transparan, *Photo Code*, serta watermark vertikal.
+  - **Tema 2 (Gaya GPS Map Camera)**: Peta satelit dengan pin lensa kamera merah, lencana `GPS MAP CAMERA`, judul kota emas, alamat lengkap, koordinat `Lat/Long`, tanggal & waktu 12-jam, serta 6 indikator cuaca & sensor berwarna (kecepatan angin, kelembapan, medan magnet `uT`, suhu `°C`, arah kompas, dan ketinggian).
+- **Support `.HEIC` / `.HEIF` (iPhone), JPG, PNG, & WebP**: Dilengkapi konverter HEIC otomatis di browser serta tombol **Putar Foto 90°**.
+- **Edit Live WYSIWYG di Semua Elemen Teks**: Klik langsung teks mana saja di atas foto untuk mengedit secara *real-time*.
+- **Update Peta, Alamat, Altitude & Cuaca Otomatis via API Gratis**: Terintegrasi dengan OpenStreetMap, Esri World Imagery, Nominatim Geocoding, dan Open-Meteo Weather & Elevation API.
+- **Kompresi & Pengaturan Ukuran Output**: Ekspor ke **JPG**, **WebP**, atau **PNG** lengkap dengan *preset* hemat, batas resolusi, atau **batas maksimal ukuran file (KB)** otomatis.

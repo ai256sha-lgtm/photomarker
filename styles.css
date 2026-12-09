@@ -28,19 +28,159 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body {
+/* ================= PIN LOCK GATE ================= */
+.pin-gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 20%, #1d283a 0%, #0d1118 70%);
+}
+
+.pin-gate[hidden],
+.app-shell[hidden] {
+  display: none !important;
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 360px;
+  background: rgba(24, 32, 44, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: center;
+}
+
+.pin-card.shake {
+  animation: pinShake 0.36s ease;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.pin-logo {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #111827;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+}
+
+.pin-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pin-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.pin-input {
+  width: 100%;
+  height: 46px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: #0e131b;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.pin-input:focus {
+  border-color: #f59e0b;
+}
+
+.pin-error {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #f87171;
+  font-weight: 500;
+}
+
+.pin-error[hidden] {
+  display: none;
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.key-btn {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #222d3d;
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s;
+}
+
+.key-btn:hover {
+  background: #2d3b50;
+}
+
+.key-btn:active {
+  transform: scale(0.97);
+}
+
+.key-fn {
+  font-size: 13px;
+  color: #cbd5e1;
+  background: #1a2330;
+}
+
+.btn-pin-submit {
+  width: 100%;
+  height: 42px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+}
+
+.btn-pin-submit:hover {
+  background: #1d4ed8;
+}
+
+/* ================= APP SHELL & TOPBAR ================= */
+.app-shell {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* ================= TOPBAR ================= */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 9px 16px;
+  gap: 8px;
+  padding: 8px 14px;
   background: rgba(24, 32, 44, 0.94);
   border-bottom: 1px solid var(--border-subtle);
   backdrop-filter: blur(10px);
@@ -52,13 +192,13 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #f59e0b, #eab308);
   color: #111827;
   display: grid;
@@ -67,19 +207,19 @@ body {
 }
 
 .brand-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .brand-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.2px;
   line-height: 1.15;
 }
 
 .brand-sub {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -87,7 +227,34 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
+}
+
+/* Theme Switcher Pill */
+.theme-switcher {
+  display: inline-flex;
+  background: #0f151f;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.theme-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.theme-tab.active {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #111827;
 }
 
 .btn {
@@ -95,12 +262,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 34px;
-  padding: 0 11px;
+  height: 33px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
   cursor: pointer;
@@ -112,6 +279,10 @@ body {
 
 .btn:active {
   transform: translateY(1px);
+}
+
+.btn-icon-only {
+  padding: 0 8px;
 }
 
 .btn-upload {
@@ -164,11 +335,6 @@ body {
   background: #34d399;
 }
 
-.btn-png {
-  padding: 0 10px;
-  font-weight: 600;
-}
-
 .btn-sm {
   height: 32px;
   font-size: 12.5px;
@@ -182,9 +348,9 @@ body {
 
 .divider-v {
   width: 1px;
-  height: 24px;
+  height: 22px;
   background: var(--border-subtle);
-  margin: 0 3px;
+  margin: 0 2px;
 }
 
 /* ================= POPOVER ================= */
@@ -465,7 +631,109 @@ body {
   font-size: 13px;
 }
 
-/* Stage HEIC/Processing Spinner Overlay */
+.popover-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* ================= WORKSPACE ================= */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 18px 24px;
+  gap: 12px;
+  position: relative;
+}
+
+.drop-banner {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px dashed rgba(96, 165, 250, 0.45);
+  font-size: 12.5px;
+  color: #dbeafe;
+}
+
+.drop-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.badge-live {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.drop-banner-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.drop-banner-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.stage-viewport {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ================= PHOTO STAGE ================= */
+.photo-stage {
+  --u: 1px;   /* Tema 1 base unit: min(W, H) / 564 */
+  --u2: 1px;  /* Tema 2 base unit: min(W, H) / 701 */
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: #111;
+  user-select: none;
+}
+
+.photo-img {
+  display: block;
+  max-width: min(92vw, 960px);
+  max-height: calc(100vh - 182px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.theme-layer[hidden] {
+  display: none !important;
+}
+
 .stage-loading {
   position: absolute;
   inset: 0;
@@ -497,119 +765,7 @@ body {
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.popover-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-/* ================= WORKSPACE ================= */
-.workspace {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 14px 20px 24px;
-  gap: 12px;
-  position: relative;
-}
-
-.drop-banner {
-  width: 100%;
-  max-width: 960px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px dashed rgba(96, 165, 250, 0.45);
-  font-size: 13px;
-  color: #dbeafe;
-}
-
-.drop-banner-content {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.badge-live {
-  background: rgba(16, 185, 129, 0.2);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  letter-spacing: 0.4px;
-}
-
-.drop-banner kbd {
-  background: rgba(255, 255, 255, 0.14);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 11.5px;
-}
-
-.drop-banner-btn {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.drop-banner-btn:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.stage-viewport {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ================= PHOTO STAGE & PLEK-KETIPLEK MARKER ================= */
-/*
- * --u = 1 unit pixel on a 564px short-edge reference photo (752 x 564).
- * JS updates --u dynamically whenever photo size or viewport changes so
- * every marker position, font size, border, and shadow scales 1:1!
- */
-.photo-stage {
-  --u: 1px;
-  position: relative;
-  display: inline-block;
-  line-height: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  background: #111;
-  user-select: none;
-}
-
-.photo-img {
-  display: block;
-  max-width: min(92vw, 960px);
-  max-height: calc(100vh - 155px);
-  width: auto;
-  height: auto;
-  object-fit: contain;
+  to { transform: rotate(360deg); }
 }
 
 /* Editable WYSIWYG Highlight */
@@ -617,22 +773,24 @@ body {
   user-select: text;
   cursor: text;
   outline: none;
-  border-radius: calc(2 * var(--u));
+  border-radius: 2px;
   transition: background-color 0.12s, box-shadow 0.12s;
   min-width: 4px;
 }
 
 .editable-text:hover {
-  box-shadow: 0 0 0 1.5px rgba(255, 240, 90, 0.75);
-  background-color: rgba(0, 0, 0, 0.22);
+  box-shadow: 0 0 0 1.5px rgba(255, 240, 90, 0.78);
+  background-color: rgba(0, 0, 0, 0.24);
 }
 
 .editable-text:focus {
   box-shadow: 0 0 0 2px #fff05a;
-  background-color: rgba(0, 0, 0, 0.42);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* 1. Top-Left Map Box: x=15, y=15, size=151x151 on 752x564 */
+/* ========================================================================= */
+/* TEMA 1: TIMEMARK STYLES                                                   */
+/* ========================================================================= */
 .tm-map-box {
   position: absolute;
   left: calc(15 * var(--u));
@@ -646,6 +804,12 @@ body {
   background: #faf7f2;
   z-index: 5;
   cursor: pointer;
+}
+
+#miniMapCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .tm-map-loading {
@@ -665,12 +829,6 @@ body {
 
 .tm-map-loading[hidden] {
   display: none;
-}
-
-#miniMapCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 .tm-map-brand {
@@ -699,7 +857,6 @@ body {
   filter: drop-shadow(0 0 calc(1.5 * var(--u)) rgba(255, 255, 255, 0.9));
 }
 
-/* 2. Bottom-Left Stack */
 .tm-bottom-left {
   position: absolute;
   left: calc(15 * var(--u));
@@ -711,7 +868,6 @@ body {
   max-width: calc(100% - 140 * var(--u));
 }
 
-/* Row A: 13:44 | 25 Sep 2026 / Fri */
 .tm-time-row {
   display: flex;
   align-items: stretch;
@@ -761,7 +917,6 @@ body {
   white-space: nowrap;
 }
 
-/* Row B: Address */
 .tm-address {
   font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif;
   font-size: calc(21.5 * var(--u));
@@ -772,7 +927,6 @@ body {
   margin-bottom: calc(9.5 * var(--u));
 }
 
-/* Row C: Translucent Frosted Card (Coordinate + Altitude) */
 .tm-coord-card {
   margin-left: calc(4 * var(--u));
   margin-bottom: calc(10 * var(--u));
@@ -795,7 +949,6 @@ body {
   text-shadow: 0 calc(1 * var(--u)) calc(2.5 * var(--u)) rgba(0, 0, 0, 0.45);
 }
 
-/* Row D: Horizontal Divider + Shield + Photo Code */
 .tm-code-wrap {
   display: inline-flex;
   flex-direction: column;
@@ -835,7 +988,6 @@ body {
   text-shadow: 0 calc(1 * var(--u)) calc(2.5 * var(--u)) rgba(0, 0, 0, 0.48);
 }
 
-/* 3. Right Vertical Watermark: reads bottom-to-top along right edge */
 .tm-right-vertical {
   position: absolute;
   right: calc(5.5 * var(--u));
@@ -874,7 +1026,6 @@ body {
   white-space: pre;
 }
 
-/* 4. Bottom-Right "Photo by Timemark" */
 .tm-bottom-right {
   position: absolute;
   right: calc(9 * var(--u));
@@ -913,6 +1064,208 @@ body {
 
 .tm-brand-white {
   color: #ffffff;
+}
+
+/* ========================================================================= */
+/* TEMA 2: GPS MAP CAMERA STYLES (Adaptive Portrait & Landscape via --u2)    */
+/* ========================================================================= */
+.gmc-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(701 * var(--u2));
+  max-width: 100%;
+  z-index: 6;
+}
+
+/* Portrait photo: full width across bottom with ~44px bottom offset (matching 701x1024 ref) */
+.photo-stage[data-orientation="portrait"] .gmc-container {
+  bottom: calc(43 * var(--u2));
+}
+
+/* Landscape photo: centered bottom banner with ~6px bottom offset (matching 1024x701 ref) */
+.photo-stage[data-orientation="landscape"] .gmc-container {
+  bottom: calc(6 * var(--u2));
+}
+
+/* Top-right floating "GPS MAP CAMERA" badge */
+.gmc-badge {
+  position: absolute;
+  right: calc(14 * var(--u2));
+  bottom: calc(100% + 5.5 * var(--u2));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u2));
+  padding: calc(4.5 * var(--u2)) calc(11 * var(--u2)) calc(4.5 * var(--u2)) calc(6 * var(--u2));
+  background: rgba(54, 54, 54, 0.68);
+}
+
+.gmc-badge-icon {
+  width: calc(30 * var(--u2));
+  height: calc(30 * var(--u2));
+  border-radius: calc(3.5 * var(--u2));
+  display: block;
+  flex-shrink: 0;
+}
+
+.gmc-badge-texts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.08;
+}
+
+.gmc-badge-top {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(14 * var(--u2));
+  font-weight: 600;
+  letter-spacing: calc(0.45 * var(--u2));
+  color: #ffffff;
+}
+
+.gmc-badge-bottom {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(10.8 * var(--u2));
+  font-weight: 400;
+  letter-spacing: calc(0.4 * var(--u2));
+  color: #f1f1f1;
+  margin-top: calc(1.5 * var(--u2));
+}
+
+/* Main dark translucent horizontal banner */
+.gmc-card {
+  width: 100%;
+  min-height: calc(232 * var(--u2));
+  background: rgba(34, 34, 34, 0.62);
+  padding: calc(7 * var(--u2));
+  display: flex;
+  align-items: stretch;
+  gap: calc(9 * var(--u2));
+}
+
+/* Left Satellite Map Box */
+.gmc-map-wrap {
+  position: relative;
+  width: calc(187 * var(--u2));
+  min-height: calc(218 * var(--u2));
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #232a24;
+  cursor: pointer;
+}
+
+#gmcMapCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.gmc-legal {
+  position: absolute;
+  left: calc(11 * var(--u2));
+  bottom: calc(8 * var(--u2));
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(11.5 * var(--u2));
+  font-weight: 400;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: underline;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Right Info Column */
+.gmc-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Darker Rounded Header Sub-Card */
+.gmc-header-box {
+  background: rgba(24, 24, 24, 0.46);
+  border-radius: calc(6 * var(--u2));
+  padding: calc(5 * var(--u2)) calc(8.5 * var(--u2)) calc(7 * var(--u2));
+  margin-bottom: calc(4.5 * var(--u2));
+}
+
+.gmc-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(22 * var(--u2));
+  font-weight: 500;
+  line-height: 1.18;
+  color: #ffb602;
+  margin-bottom: calc(3 * var(--u2));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gmc-address {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(14.9 * var(--u2));
+  font-weight: 400;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.gmc-meta-line {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(15.2 * var(--u2));
+  font-weight: 400;
+  line-height: 1.28;
+  color: #ffffff;
+  padding-left: calc(7.5 * var(--u2));
+}
+
+/* 3x2 Weather & Sensor Grid */
+.gmc-sensors-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.05fr;
+  row-gap: calc(7 * var(--u2));
+  column-gap: calc(6 * var(--u2));
+  padding-left: calc(6 * var(--u2));
+  margin-top: calc(5.5 * var(--u2));
+}
+
+.gmc-sensor-cell {
+  display: flex;
+  align-items: center;
+  gap: calc(8.5 * var(--u2));
+  min-width: 0;
+}
+
+.gmc-sensor-icon {
+  width: calc(23 * var(--u2));
+  height: calc(23 * var(--u2));
+  flex-shrink: 0;
+  display: block;
+}
+
+.gmc-sensor-val {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(15 * var(--u2));
+  font-weight: 400;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.gmc-tag-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: calc(4 * var(--u2));
+  margin-top: calc(3 * var(--u2));
+}
+
+.gmc-tag {
+  font-family: -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  font-size: calc(13.8 * var(--u2));
+  font-weight: 400;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.94);
 }
 
 /* ================= DRAG OVERLAY & TOAST ================= */
@@ -971,10 +1324,10 @@ body {
     display: none;
   }
   .topbar {
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
   .workspace {
-    padding: 10px 10px 22px;
+    padding: 10px 8px 20px;
   }
   .photo-img {
     max-width: 96vw;
