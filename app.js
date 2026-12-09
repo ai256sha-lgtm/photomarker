@@ -172,13 +172,138 @@
   btnLockApp.addEventListener('click', lockAppUI);
 
   // =========================================================================
-  // DEFAULTS FOR ALL 5 THEMES
+  // RANDOM INTERNATIONAL DEFAULT LOCATIONS & 5-THEME CONFIGS
   // =========================================================================
+  const INTERNATIONAL_LOCATIONS = [
+    {
+      streetShort: 'Shibuya Crossing, Dogenzaka',
+      area: 'Shibuya-ku',
+      city: 'Tokyo',
+      region: 'Kanto',
+      country: 'Japan',
+      postcode: '150-0043',
+      lat: 35.659495,
+      lon: 139.700554,
+      elev: 34.0,
+      tempC: 18,
+      windKmh: 12,
+      humidity: 58,
+      magnetUt: 468.2,
+    },
+    {
+      streetShort: '221B Baker Street, Marylebone',
+      area: 'Westminster',
+      city: 'London',
+      region: 'England',
+      country: 'United Kingdom',
+      postcode: 'NW1 6XE',
+      lat: 51.523767,
+      lon: -0.158555,
+      elev: 28.0,
+      tempC: 14,
+      windKmh: 16,
+      humidity: 72,
+      magnetUt: 489.4,
+    },
+    {
+      streetShort: '5 Avenue Anatole France',
+      area: 'Champ de Mars',
+      city: 'Paris',
+      region: 'Ile-de-France',
+      country: 'France',
+      postcode: '75007',
+      lat: 48.85837,
+      lon: 2.294481,
+      elev: 35.0,
+      tempC: 16,
+      windKmh: 11,
+      humidity: 64,
+      magnetUt: 476.8,
+    },
+    {
+      streetShort: '350 Fifth Avenue, Midtown',
+      area: 'Manhattan',
+      city: 'New York',
+      region: 'NY',
+      country: 'United States',
+      postcode: '10118',
+      lat: 40.748817,
+      lon: -73.985428,
+      elev: 15.0,
+      tempC: 20,
+      windKmh: 14,
+      humidity: 55,
+      magnetUt: 512.3,
+    },
+    {
+      streetShort: 'Bahnhofstrasse 45, Altstadt',
+      area: 'Kreis 1',
+      city: 'Zurich',
+      region: 'Zurich',
+      country: 'Switzerland',
+      postcode: '8001',
+      lat: 47.37174,
+      lon: 8.53857,
+      elev: 408.0,
+      tempC: 12,
+      windKmh: 9,
+      humidity: 67,
+      magnetUt: 481.5,
+    },
+    {
+      streetShort: 'Bennelong Point, Circular Quay',
+      area: 'Sydney CBD',
+      city: 'Sydney',
+      region: 'NSW',
+      country: 'Australia',
+      postcode: '2000',
+      lat: -33.856784,
+      lon: 151.215297,
+      elev: 8.0,
+      tempC: 23,
+      windKmh: 19,
+      humidity: 61,
+      magnetUt: 554.1,
+    },
+    {
+      streetShort: '152 Teheran-ro, Yeoksam-dong',
+      area: 'Gangnam-gu',
+      city: 'Seoul',
+      region: 'Seoul',
+      country: 'South Korea',
+      postcode: '06236',
+      lat: 37.500024,
+      lon: 127.036509,
+      elev: 26.0,
+      tempC: 17,
+      windKmh: 10,
+      humidity: 59,
+      magnetUt: 503.7,
+    },
+    {
+      streetShort: '10 Bayfront Avenue',
+      area: 'Marina Bay',
+      city: 'Singapore',
+      region: 'Central',
+      country: 'Singapore',
+      postcode: '018956',
+      lat: 1.283375,
+      lon: 103.860726,
+      elev: 6.0,
+      tempC: 30,
+      windKmh: 13,
+      humidity: 76,
+      magnetUt: 421.9,
+    },
+  ];
+
+  let currentPresetIdx = -1;
+
   const THEME_CONFIGS = {
     theme1: {
       badgeLabel: 'TEMA 1: TIMEMARK',
-      lat: -7.96714,
-      lon: 110.287119,
+      lat: 35.659495,
+      lon: 139.700554,
       zoom: 16,
       coneAngle: 212,
       mapMode: 'apple-osm',
@@ -189,9 +314,9 @@
         timeText: '13:44',
         dateText: '25 Sep 2026',
         dayText: 'Fri',
-        addressText: 'Jalan Bantul, Bantul, Yogyakarta',
-        coordText: 'Coordinate: 7.967140°S, 110.287119°E',
-        altitudeText: 'Altitude: 17.0m',
+        addressText: 'Shibuya Crossing, Shibuya-ku, Tokyo',
+        coordText: 'Coordinate: 35.659495°N, 139.700554°E',
+        altitudeText: 'Altitude: 34.0m',
         photoCodeLabel: 'Photo Code:',
         photoCodeValue: 'DG61YRX1TCXY44',
         verticalVerifiedText: 'DG61YRX1TCXY44  Timemark Verified',
@@ -202,8 +327,8 @@
     },
     theme2: {
       badgeLabel: 'TEMA 2: GPS MAP CAMERA',
-      lat: -7.782893,
-      lon: 110.35943,
+      lat: 35.659495,
+      lon: 139.700554,
       zoom: 17,
       coneAngle: 182,
       mapMode: 'satellite',
@@ -213,23 +338,23 @@
         t2BadgeTop: 'GPS MAP',
         t2BadgeBottom: 'CAMERA',
         t2LegalText: 'Legal',
-        t2TitleText: 'Yogyakarta, Yogyakarta, Indonesia',
-        t2AddressText: 'Jalan Kyai Mojo, Jetis, Yogyakarta, Yogyakarta, Indonesia, 55231',
-        t2LatLongText: 'Lat -7.782893° Long 110.359430°',
+        t2TitleText: 'Tokyo, Kanto, Japan',
+        t2AddressText: 'Shibuya Crossing, Dogenzaka, Shibuya-ku, Tokyo, Japan, 150-0043',
+        t2LatLongText: 'Lat 35.659495° Long 139.700554°',
         t2DateTimeText: '09/12/2026 Wednesday, 12:39 PM',
-        t2WindText: '10 km/h',
-        t2HumidityText: '69%',
-        t2MagnetText: '517.56 uT',
-        t2TempText: '32 °C',
+        t2WindText: '12 km/h',
+        t2HumidityText: '58%',
+        t2MagnetText: '468.20 uT',
+        t2TempText: '18 °C',
         t2CompassText: '272° W',
-        t2AltitudeText: '0.00 m',
+        t2AltitudeText: '34.00 m',
         t2TagText: 'Tag: GPS Map Camera',
       },
     },
     theme3: {
       badgeLabel: 'TEMA 3: JOURNEY STAMP',
-      lat: -7.7829,
-      lon: 110.3594,
+      lat: 35.659495,
+      lon: 139.700554,
       zoom: 17,
       coneAngle: 182,
       mapMode: 'satellite',
@@ -237,19 +362,19 @@
       customTimeVal: '12:42',
       texts: {
         t3BadgeText: 'Journey Stamp',
-        t3TitleText: 'Yogyakarta, Indonesia',
-        t3AddressText: 'Jalan Kyai Mojo No. 3, Yogyakarta, Jetis, Yogyakarta, In...',
+        t3TitleText: 'Tokyo, Japan',
+        t3AddressText: 'Shibuya Crossing, Dogenzaka, Shibuya-ku, Tokyo, Japan...',
         t3LegalText: 'Legal',
         t3DateText: 'Dec 9, 2026',
         t3TimeText: '12:42 PM',
-        t3LatText: 'Lat : 7.7829° S',
-        t3LongText: 'Long : 110.3594° E',
+        t3LatText: 'Lat : 35.6595° N',
+        t3LongText: 'Long : 139.7006° E',
       },
     },
     theme4: {
       badgeLabel: 'TEMA 4: TIMESTAMP CLASSIC',
-      lat: -7.782893,
-      lon: 110.35943,
+      lat: 35.659495,
+      lon: 139.700554,
       zoom: 16,
       coneAngle: 182,
       mapMode: 'apple-osm',
@@ -257,16 +382,16 @@
       customTimeVal: '12:42',
       texts: {
         t4DateTimeText: '09 Dec 2026  12:42:18',
-        t4CoordText: '7.782893°S  110.359430°E',
-        t4TelemetryText: 'Alt: 114.0m • 272° W • 32°C',
-        t4StreetText: 'Jalan Kyai Mojo No. 3, Jetis',
-        t4CityText: 'Yogyakarta, Indonesia',
+        t4CoordText: '35.659495°N  139.700554°E',
+        t4TelemetryText: 'Alt: 34.0m • 272° W • 18°C',
+        t4StreetText: 'Shibuya Crossing, Dogenzaka',
+        t4CityText: 'Tokyo, Japan',
       },
     },
     theme5: {
       badgeLabel: 'TEMA 5: GEOCAM MODERN',
-      lat: -7.782893,
-      lon: 110.35943,
+      lat: 35.659495,
+      lon: 139.700554,
       zoom: 16,
       coneAngle: 212,
       mapMode: 'apple-osm',
@@ -275,14 +400,79 @@
       texts: {
         t5TimePill: '12:42',
         t5DateText: 'Wednesday, 09 Dec 2026',
-        t5CityText: 'Yogyakarta, Indonesia',
-        t5StreetText: 'Jalan Kyai Mojo, Jetis, Yogyakarta',
-        t5CoordChip: '-7.78289, 110.35943',
-        t5AltChip: 'Alt 114.0m',
-        t5WeatherChip: '32°C • 10 km/h',
+        t5CityText: 'Tokyo, Japan',
+        t5StreetText: 'Shibuya Crossing, Shibuya-ku, Tokyo',
+        t5CoordChip: '35.65950, 139.70055',
+        t5AltChip: 'Alt 34.0m',
+        t5WeatherChip: '18°C • 12 km/h',
       },
     },
   };
+
+  function pickAndApplyRandomInternationalPreset() {
+    let idx = Math.floor(Math.random() * INTERNATIONAL_LOCATIONS.length);
+    if (INTERNATIONAL_LOCATIONS.length > 1 && idx === currentPresetIdx) {
+      idx = (idx + 1) % INTERNATIONAL_LOCATIONS.length;
+    }
+    currentPresetIdx = idx;
+    const loc = INTERNATIONAL_LOCATIONS[idx];
+
+    const ns = loc.lat < 0 ? 'S' : 'N';
+    const ew = loc.lon < 0 ? 'W' : 'E';
+    const absLat6 = Math.abs(loc.lat).toFixed(6);
+    const absLon6 = Math.abs(loc.lon).toFixed(6);
+    const absLat4 = Math.abs(loc.lat).toFixed(4);
+    const absLon4 = Math.abs(loc.lon).toFixed(4);
+
+    const short3Part = `${loc.streetShort}, ${loc.area}, ${loc.city}`;
+    const cityCountry = loc.city === loc.country ? loc.country : `${loc.city}, ${loc.country}`;
+    const t2Title = loc.city === loc.country ? `${loc.area}, ${loc.country}` : `${loc.city}, ${loc.region}, ${loc.country}`;
+    const t2Full = `${loc.streetShort}, ${loc.area}, ${loc.city}, ${loc.country}, ${loc.postcode}`;
+    const t3Compact = t2Full.length > 58 ? `${t2Full.slice(0, 55)}...` : t2Full;
+
+    // Update THEME_CONFIGS coordinates & default strings so switching themes stays on this random city
+    Object.values(THEME_CONFIGS).forEach((cfg) => {
+      cfg.lat = loc.lat;
+      cfg.lon = loc.lon;
+    });
+
+    THEME_CONFIGS.theme1.texts.addressText = short3Part;
+    THEME_CONFIGS.theme1.texts.coordText = `Coordinate: ${absLat6}°${ns}, ${absLon6}°${ew}`;
+    THEME_CONFIGS.theme1.texts.altitudeText = `Altitude: ${loc.elev.toFixed(1)}m`;
+
+    THEME_CONFIGS.theme2.texts.t2TitleText = t2Title;
+    THEME_CONFIGS.theme2.texts.t2AddressText = t2Full;
+    THEME_CONFIGS.theme2.texts.t2LatLongText = `Lat ${loc.lat.toFixed(6)}° Long ${loc.lon.toFixed(6)}°`;
+    THEME_CONFIGS.theme2.texts.t2WindText = `${loc.windKmh} km/h`;
+    THEME_CONFIGS.theme2.texts.t2HumidityText = `${loc.humidity}%`;
+    THEME_CONFIGS.theme2.texts.t2MagnetText = `${loc.magnetUt.toFixed(2)} uT`;
+    THEME_CONFIGS.theme2.texts.t2TempText = `${loc.tempC} °C`;
+    THEME_CONFIGS.theme2.texts.t2AltitudeText = `${loc.elev.toFixed(2)} m`;
+
+    THEME_CONFIGS.theme3.texts.t3TitleText = cityCountry;
+    THEME_CONFIGS.theme3.texts.t3AddressText = t3Compact;
+    THEME_CONFIGS.theme3.texts.t3LatText = `Lat : ${absLat4}° ${ns}`;
+    THEME_CONFIGS.theme3.texts.t3LongText = `Long : ${absLon4}° ${ew}`;
+
+    THEME_CONFIGS.theme4.texts.t4CoordText = `${absLat6}°${ns}  ${absLon6}°${ew}`;
+    THEME_CONFIGS.theme4.texts.t4TelemetryText = `Alt: ${loc.elev.toFixed(1)}m • 272° W • ${loc.tempC}°C`;
+    THEME_CONFIGS.theme4.texts.t4StreetText = `${loc.streetShort}, ${loc.area}`;
+    THEME_CONFIGS.theme4.texts.t4CityText = cityCountry;
+
+    THEME_CONFIGS.theme5.texts.t5CityText = cityCountry;
+    THEME_CONFIGS.theme5.texts.t5StreetText = short3Part;
+    THEME_CONFIGS.theme5.texts.t5CoordChip = `${loc.lat.toFixed(5)}, ${loc.lon.toFixed(5)}`;
+    THEME_CONFIGS.theme5.texts.t5AltChip = `Alt ${loc.elev.toFixed(1)}m`;
+    THEME_CONFIGS.theme5.texts.t5WeatherChip = `${loc.tempC}°C • ${loc.windKmh} km/h`;
+
+    state.lat = loc.lat;
+    state.lon = loc.lon;
+    state.lastTempC = loc.tempC;
+    state.lastWindKmh = loc.windKmh;
+    state.lastElevM = loc.elev;
+
+    return loc;
+  }
 
   const state = {
     activeTheme: 'theme1',
@@ -1884,7 +2074,7 @@
   // =========================================================================
   function getStreetLabelFromAddress() {
     const raw = (els.addressText.textContent || '').trim();
-    if (!raw) return 'JALAN BANTUL';
+    if (!raw) return 'SHIBUYA CROSSING';
     const firstPart = raw.split(',')[0].trim();
     return (firstPart || raw).toUpperCase();
   }
@@ -2384,12 +2574,17 @@
     }
   });
 
-  btnReset.addEventListener('click', () => {
+  function applyThemeConfigTextsToDom() {
     Object.values(THEME_CONFIGS).forEach((cfg) => {
       Object.entries(cfg.texts).forEach(([id, val]) => {
-        els[id].textContent = val;
+        if (els[id]) els[id].textContent = val;
       });
     });
+  }
+
+  btnReset.addEventListener('click', () => {
+    const picked = pickAndApplyRandomInternationalPreset();
+    applyThemeConfigTextsToDom();
     state.userOverrodeLocation = false;
     state.dayLang = 'en';
     dayLangSelect.value = 'en';
@@ -2411,8 +2606,8 @@
     placeSearchInput.value = '';
 
     updateMapModeButtons();
-    loadMapTilesFromApi(false);
-    showToast('Semua teks & peta dikembalikan ke template awal.');
+    loadMapTilesFromApi(true);
+    showToast(`Lokasi default diacak: ${picked.city}, ${picked.country}`);
   });
 
   // =========================================================================
@@ -3224,6 +3419,8 @@
   // =========================================================================
   // INITIALIZATION
   // =========================================================================
+  pickAndApplyRandomInternationalPreset();
+  applyThemeConfigTextsToDom();
   syncCompressionUi();
   renderAllStaticIcons();
 
