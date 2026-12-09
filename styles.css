@@ -244,9 +244,9 @@ body {
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 5px 11px;
+  padding: 5px 8.5px;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -711,6 +711,7 @@ body {
 .photo-stage {
   --u: 1px;   /* Tema 1 base unit: min(W, H) / 564 */
   --u2: 1px;  /* Tema 2 base unit: min(W, H) / 701 */
+  --u3: 1px;  /* Tema 3, 4, 5 base unit: min(W, H) / 576 */
   position: relative;
   display: inline-block;
   line-height: 0;
@@ -1266,6 +1267,340 @@ body {
   font-weight: 400;
   line-height: 1.1;
   color: rgba(255, 255, 255, 0.94);
+}
+
+/* ========================================================================= */
+/* TEMA 3: JOURNEY STAMP STYLES (Plek Ketiplek Contoh 3 via --u3)            */
+/* ========================================================================= */
+.js-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14 * var(--u3));
+  width: calc(486 * var(--u3));
+  max-width: calc(100% - 24 * var(--u3));
+  z-index: 6;
+}
+
+.js-top-badge {
+  position: absolute;
+  right: calc(4 * var(--u3));
+  bottom: calc(100% + 1.5 * var(--u3));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u3));
+}
+
+.js-app-icon {
+  width: calc(25 * var(--u3));
+  height: calc(25 * var(--u3));
+  border-radius: calc(5.5 * var(--u3));
+  display: block;
+  flex-shrink: 0;
+}
+
+.js-pill {
+  background: rgba(56, 54, 52, 0.80);
+  border-radius: calc(4 * var(--u3));
+  padding: calc(3.2 * var(--u3)) calc(12 * var(--u3));
+  display: inline-flex;
+  align-items: center;
+}
+
+.js-pill-text {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(11.4 * var(--u3));
+  font-weight: 500;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.js-card {
+  width: 100%;
+  min-height: calc(146 * var(--u3));
+  background: rgba(28, 27, 26, 0.90);
+  border-radius: calc(19 * var(--u3));
+  padding: calc(13.5 * var(--u3)) calc(16 * var(--u3)) calc(13.5 * var(--u3)) calc(17 * var(--u3));
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: calc(13 * var(--u3));
+}
+
+.js-left-section {
+  flex: 1.35;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.js-title {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(20.5 * var(--u3));
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: calc(-0.2 * var(--u3));
+  color: #ffffff;
+  margin-bottom: calc(8 * var(--u3));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.js-lower-row {
+  display: flex;
+  align-items: stretch;
+  gap: calc(11 * var(--u3));
+  flex: 1;
+}
+
+.js-address {
+  flex: 1;
+  min-width: 0;
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(11.6 * var(--u3));
+  font-weight: 500;
+  line-height: 1.3;
+  color: #f3f4f6;
+}
+
+.js-map-wrap {
+  position: relative;
+  width: calc(140 * var(--u3));
+  height: calc(86 * var(--u3));
+  border-radius: calc(9 * var(--u3));
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #252e27;
+  cursor: pointer;
+}
+
+#jsMapCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.js-legal {
+  position: absolute;
+  left: calc(8 * var(--u3));
+  bottom: calc(5 * var(--u3));
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(9.2 * var(--u3));
+  font-weight: 400;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: underline;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.js-right-col {
+  flex: 0.95;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(3.5 * var(--u3));
+  padding-bottom: calc(1 * var(--u3));
+}
+
+.js-meta-date {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(13.6 * var(--u3));
+  font-weight: 500;
+  line-height: 1.25;
+  color: #ffffff;
+  margin-bottom: calc(6 * var(--u3));
+}
+
+.js-meta-line {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(13.1 * var(--u3));
+  font-weight: 500;
+  line-height: 1.3;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* ========================================================================= */
+/* TEMA 4: TIMESTAMP CAMERA CLASSIC + COMPASS ROSE                           */
+/* ========================================================================= */
+.tc-compass-box {
+  position: absolute;
+  left: calc(16 * var(--u3));
+  top: calc(16 * var(--u3));
+  width: calc(82 * var(--u3));
+  height: calc(82 * var(--u3));
+  z-index: 6;
+  cursor: pointer;
+}
+
+#tcCompassCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tc-bottom-right {
+  position: absolute;
+  right: calc(16 * var(--u3));
+  bottom: calc(15 * var(--u3));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: calc(3.5 * var(--u3));
+  z-index: 6;
+  max-width: calc(100% - 32 * var(--u3));
+}
+
+.tc-datetime {
+  font-family: 'Roboto Mono', monospace;
+  font-size: calc(18.5 * var(--u3));
+  font-weight: 700;
+  line-height: 1.18;
+  color: #ffbe2e;
+  text-shadow:
+    0 calc(1.2 * var(--u3)) calc(3.5 * var(--u3)) rgba(0, 0, 0, 0.85),
+    0 0 calc(2 * var(--u3)) rgba(0, 0, 0, 0.75);
+}
+
+.tc-line {
+  font-family: 'Roboto Condensed', 'Roboto', sans-serif;
+  font-size: calc(15.2 * var(--u3));
+  font-weight: 500;
+  line-height: 1.18;
+  color: #ffffff;
+  text-shadow:
+    0 calc(1.2 * var(--u3)) calc(3.5 * var(--u3)) rgba(0, 0, 0, 0.85),
+    0 0 calc(2 * var(--u3)) rgba(0, 0, 0, 0.75);
+}
+
+.tc-city {
+  font-family: 'Roboto Condensed', 'Roboto', sans-serif;
+  font-size: calc(17.5 * var(--u3));
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow:
+    0 calc(1.2 * var(--u3)) calc(3.5 * var(--u3)) rgba(0, 0, 0, 0.85),
+    0 0 calc(2 * var(--u3)) rgba(0, 0, 0, 0.75);
+}
+
+/* ========================================================================= */
+/* TEMA 5: GEOCAM MODERN DARK GLASS RADAR                                    */
+/* ========================================================================= */
+.gc-card {
+  position: absolute;
+  left: calc(16 * var(--u3));
+  bottom: calc(16 * var(--u3));
+  max-width: calc(100% - 32 * var(--u3));
+  background: rgba(15, 22, 34, 0.78);
+  border: max(1px, calc(1 * var(--u3))) solid rgba(255, 255, 255, 0.18);
+  border-radius: calc(16 * var(--u3));
+  padding: calc(11 * var(--u3)) calc(15 * var(--u3)) calc(11 * var(--u3)) calc(12 * var(--u3));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u3));
+  box-shadow: 0 calc(6 * var(--u3)) calc(22 * var(--u3)) rgba(0, 0, 0, 0.42);
+  z-index: 6;
+}
+
+.gc-radar-wrap {
+  width: calc(86 * var(--u3));
+  height: calc(86 * var(--u3));
+  border-radius: 50%;
+  border: calc(2.2 * var(--u3)) solid #38bdf8;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #1e293b;
+  cursor: pointer;
+  box-shadow: 0 0 calc(10 * var(--u3)) rgba(56, 189, 248, 0.32);
+}
+
+#gcRadarCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gc-accent-bar {
+  width: calc(3 * var(--u3));
+  align-self: stretch;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #38bdf8, #10b981);
+  flex-shrink: 0;
+}
+
+.gc-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(3.5 * var(--u3));
+  min-width: 0;
+}
+
+.gc-top-row {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u3));
+}
+
+.gc-time-pill {
+  background: rgba(56, 189, 248, 0.22);
+  border: max(1px, calc(0.9 * var(--u3))) solid rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+  font-family: 'Roboto Mono', monospace;
+  font-size: calc(11.8 * var(--u3));
+  font-weight: 700;
+  line-height: 1.1;
+  padding: calc(2 * var(--u3)) calc(6.5 * var(--u3));
+  border-radius: calc(5 * var(--u3));
+}
+
+.gc-date {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(11.6 * var(--u3));
+  font-weight: 500;
+  line-height: 1.15;
+  color: #cbd5e1;
+}
+
+.gc-city {
+  font-family: 'Poppins', 'Roboto', sans-serif;
+  font-size: calc(17.5 * var(--u3));
+  font-weight: 700;
+  line-height: 1.18;
+  color: #ffffff;
+}
+
+.gc-street {
+  font-family: 'Roboto', sans-serif;
+  font-size: calc(12.2 * var(--u3));
+  font-weight: 400;
+  line-height: 1.22;
+  color: #e2e8f0;
+}
+
+.gc-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(5 * var(--u3));
+  margin-top: calc(2.5 * var(--u3));
+}
+
+.gc-chip {
+  background: rgba(255, 255, 255, 0.11);
+  border-radius: calc(5 * var(--u3));
+  padding: calc(2.5 * var(--u3)) calc(7 * var(--u3));
+  font-family: 'Roboto Condensed', 'Roboto', sans-serif;
+  font-size: calc(11.4 * var(--u3));
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f1f5f9;
+  white-space: nowrap;
 }
 
 /* ================= DRAG OVERLAY & TOAST ================= */

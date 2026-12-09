@@ -6,7 +6,6 @@
   const PIN_EXPECTED_SHA256 = '29eabcf8c59502193baac79afdadace53e670ed5e2b5707d57a8d36672fee386';
   const PIN_SESSION_KEY = 'pm_unlocked_hash_v2';
 
-  // Pure-JS SHA-256 fallback so PIN works even on non-HTTPS LAN / file:// URLs
   function sha256PureJs(ascii) {
     const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
     const mathPow = Math.pow;
@@ -81,9 +80,7 @@
         return Array.from(new Uint8Array(digest))
           .map((b) => b.toString(16).padStart(2, '0'))
           .join('');
-      } catch {
-        // Fallback below
-      }
+      } catch {}
     }
     return sha256PureJs(msg);
   }
@@ -118,7 +115,6 @@
     setTimeout(() => pinInput.focus(), 50);
   }
 
-  // Check existing session unlock
   try {
     if (sessionStorage.getItem(PIN_SESSION_KEY) === PIN_EXPECTED_SHA256) {
       pinGate.hidden = true;
@@ -128,8 +124,7 @@
 
   pinForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const entered = pinInput.value;
-    const digest = await computeSaltedPinHash(entered);
+    const digest = await computeSaltedPinHash(pinInput.value);
     if (digest === PIN_EXPECTED_SHA256) {
       try {
         sessionStorage.setItem(PIN_SESSION_KEY, digest);
@@ -144,7 +139,6 @@
     }
   });
 
-  // Auto-unlock as soon as the right PIN digits are entered
   pinInput.addEventListener('input', async () => {
     pinError.hidden = true;
     if (pinInput.value.length >= 4) {
@@ -178,66 +172,131 @@
   btnLockApp.addEventListener('click', lockAppUI);
 
   // =========================================================================
-  // TEMPLATE DEFAULTS FOR TEMA 1 (TIMEMARK) & TEMA 2 (GPS MAP CAMERA)
+  // DEFAULTS FOR ALL 5 THEMES
   // =========================================================================
-  const THEME1_DEFAULTS = {
-    mapBrandText: 'Maps',
-    timeText: '13:44',
-    dateText: '25 Sep 2026',
-    dayText: 'Fri',
-    addressText: 'Jalan Bantul, Bantul, Yogyakarta',
-    coordText: 'Coordinate: 7.967140°S, 110.287119°E',
-    altitudeText: 'Altitude: 17.0m',
-    photoCodeLabel: 'Photo Code:',
-    photoCodeValue: 'DG61YRX1TCXY44',
-    verticalVerifiedText: 'DG61YRX1TCXY44  Timemark Verified',
-    photoByText: 'Photo by',
-    brandYellowText: 'Time',
-    brandWhiteText: 'mark',
-    lat: -7.96714,
-    lon: 110.287119,
-    zoom: 16,
-    coneAngle: 212,
-    mapMode: 'apple-osm',
-    customDateVal: '2026-09-25',
-    customTimeVal: '13:44',
+  const THEME_CONFIGS = {
+    theme1: {
+      badgeLabel: 'TEMA 1: TIMEMARK',
+      lat: -7.96714,
+      lon: 110.287119,
+      zoom: 16,
+      coneAngle: 212,
+      mapMode: 'apple-osm',
+      customDateVal: '2026-09-25',
+      customTimeVal: '13:44',
+      texts: {
+        mapBrandText: 'Maps',
+        timeText: '13:44',
+        dateText: '25 Sep 2026',
+        dayText: 'Fri',
+        addressText: 'Jalan Bantul, Bantul, Yogyakarta',
+        coordText: 'Coordinate: 7.967140°S, 110.287119°E',
+        altitudeText: 'Altitude: 17.0m',
+        photoCodeLabel: 'Photo Code:',
+        photoCodeValue: 'DG61YRX1TCXY44',
+        verticalVerifiedText: 'DG61YRX1TCXY44  Timemark Verified',
+        photoByText: 'Photo by',
+        brandYellowText: 'Time',
+        brandWhiteText: 'mark',
+      },
+    },
+    theme2: {
+      badgeLabel: 'TEMA 2: GPS MAP CAMERA',
+      lat: -7.782893,
+      lon: 110.35943,
+      zoom: 17,
+      coneAngle: 182,
+      mapMode: 'satellite',
+      customDateVal: '2026-12-09',
+      customTimeVal: '12:39',
+      texts: {
+        t2BadgeTop: 'GPS MAP',
+        t2BadgeBottom: 'CAMERA',
+        t2LegalText: 'Legal',
+        t2TitleText: 'Yogyakarta, Yogyakarta, Indonesia',
+        t2AddressText: 'Jalan Kyai Mojo, Jetis, Yogyakarta, Yogyakarta, Indonesia, 55231',
+        t2LatLongText: 'Lat -7.782893° Long 110.359430°',
+        t2DateTimeText: '09/12/2026 Wednesday, 12:39 PM',
+        t2WindText: '10 km/h',
+        t2HumidityText: '69%',
+        t2MagnetText: '517.56 uT',
+        t2TempText: '32 °C',
+        t2CompassText: '272° W',
+        t2AltitudeText: '0.00 m',
+        t2TagText: 'Tag: GPS Map Camera',
+      },
+    },
+    theme3: {
+      badgeLabel: 'TEMA 3: JOURNEY STAMP',
+      lat: -7.7829,
+      lon: 110.3594,
+      zoom: 17,
+      coneAngle: 182,
+      mapMode: 'satellite',
+      customDateVal: '2026-12-09',
+      customTimeVal: '12:42',
+      texts: {
+        t3BadgeText: 'Journey Stamp',
+        t3TitleText: 'Yogyakarta, Indonesia',
+        t3AddressText: 'Jalan Kyai Mojo No. 3, Yogyakarta, Jetis, Yogyakarta, In...',
+        t3LegalText: 'Legal',
+        t3DateText: 'Dec 9, 2026',
+        t3TimeText: '12:42 PM',
+        t3LatText: 'Lat : 7.7829° S',
+        t3LongText: 'Long : 110.3594° E',
+      },
+    },
+    theme4: {
+      badgeLabel: 'TEMA 4: TIMESTAMP CLASSIC',
+      lat: -7.782893,
+      lon: 110.35943,
+      zoom: 16,
+      coneAngle: 182,
+      mapMode: 'apple-osm',
+      customDateVal: '2026-12-09',
+      customTimeVal: '12:42',
+      texts: {
+        t4DateTimeText: '09 Dec 2026  12:42:18',
+        t4CoordText: '7.782893°S  110.359430°E',
+        t4TelemetryText: 'Alt: 114.0m • 272° W • 32°C',
+        t4StreetText: 'Jalan Kyai Mojo No. 3, Jetis',
+        t4CityText: 'Yogyakarta, Indonesia',
+      },
+    },
+    theme5: {
+      badgeLabel: 'TEMA 5: GEOCAM MODERN',
+      lat: -7.782893,
+      lon: 110.35943,
+      zoom: 16,
+      coneAngle: 212,
+      mapMode: 'apple-osm',
+      customDateVal: '2026-12-09',
+      customTimeVal: '12:42',
+      texts: {
+        t5TimePill: '12:42',
+        t5DateText: 'Wednesday, 09 Dec 2026',
+        t5CityText: 'Yogyakarta, Indonesia',
+        t5StreetText: 'Jalan Kyai Mojo, Jetis, Yogyakarta',
+        t5CoordChip: '-7.78289, 110.35943',
+        t5AltChip: 'Alt 114.0m',
+        t5WeatherChip: '32°C • 10 km/h',
+      },
+    },
   };
 
-  const THEME2_DEFAULTS = {
-    t2BadgeTop: 'GPS MAP',
-    t2BadgeBottom: 'CAMERA',
-    t2LegalText: 'Legal',
-    t2TitleText: 'Yogyakarta, Yogyakarta, Indonesia',
-    t2AddressText: 'Jalan Kyai Mojo, Jetis, Yogyakarta, Yogyakarta, Indonesia, 55231',
-    t2LatLongText: 'Lat -7.782893° Long 110.359430°',
-    t2DateTimeText: '09/12/2026 Wednesday, 12:39 PM',
-    t2WindText: '10 km/h',
-    t2HumidityText: '69%',
-    t2MagnetText: '517.56 uT',
-    t2TempText: '32 °C',
-    t2CompassText: '272° W',
-    t2AltitudeText: '0.00 m',
-    t2TagText: 'Tag: GPS Map Camera',
-    lat: -7.782893,
-    lon: 110.35943,
-    zoom: 17,
-    coneAngle: 182, // ~272 deg W
-    mapMode: 'satellite',
-    customDateVal: '2026-12-09',
-    customTimeVal: '12:39',
-  };
-
-  // Application State
   const state = {
-    activeTheme: 'theme1', // 'theme1' | 'theme2'
-    orientation: 'landscape', // 'landscape' | 'portrait'
+    activeTheme: 'theme1',
+    orientation: 'landscape',
     isUsingSamplePhoto: true,
-    lat: THEME1_DEFAULTS.lat,
-    lon: THEME1_DEFAULTS.lon,
-    zoom: THEME1_DEFAULTS.zoom,
-    coneAngle: THEME1_DEFAULTS.coneAngle,
-    mapMode: THEME1_DEFAULTS.mapMode,
+    lat: THEME_CONFIGS.theme1.lat,
+    lon: THEME_CONFIGS.theme1.lon,
+    zoom: THEME_CONFIGS.theme1.zoom,
+    coneAngle: THEME_CONFIGS.theme1.coneAngle,
+    mapMode: THEME_CONFIGS.theme1.mapMode,
     userOverrodeLocation: false,
+    lastTempC: 32,
+    lastWindKmh: 10,
+    lastElevM: 114.0,
     customMapImage: null,
     rawTileCanvas: null,
     tileCacheKey: '',
@@ -263,9 +322,15 @@
   const stageLoading = document.getElementById('stageLoading');
   const stageLoadingText = document.getElementById('stageLoadingText');
   const activeThemeBadge = document.getElementById('activeThemeBadge');
-  const theme1Layer = document.getElementById('theme1Layer');
-  const theme2Layer = document.getElementById('theme2Layer');
   const themeTabs = document.querySelectorAll('.theme-tab');
+
+  const themeLayers = {
+    theme1: document.getElementById('theme1Layer'),
+    theme2: document.getElementById('theme2Layer'),
+    theme3: document.getElementById('theme3Layer'),
+    theme4: document.getElementById('theme4Layer'),
+    theme5: document.getElementById('theme5Layer'),
+  };
 
   const tmMapBox = document.getElementById('tmMapBox');
   const miniMapCanvas = document.getElementById('miniMapCanvas');
@@ -275,43 +340,20 @@
   const gmcMapCanvas = document.getElementById('gmcMapCanvas');
   const gmcBadgeIconCanvas = document.getElementById('gmcBadgeIconCanvas');
 
+  const jsMapWrap = document.getElementById('jsMapWrap');
+  const jsMapCanvas = document.getElementById('jsMapCanvas');
+  const jsAppIconCanvas = document.getElementById('jsAppIconCanvas');
+
+  const tcCompassBox = document.getElementById('tcCompassBox');
+  const tcCompassCanvas = document.getElementById('tcCompassCanvas');
+
+  const gcRadarWrap = document.getElementById('gcRadarWrap');
+  const gcRadarCanvas = document.getElementById('gcRadarCanvas');
+
   const dragOverlay = document.getElementById('dragOverlay');
   const toastEl = document.getElementById('toast');
 
-  const theme1EditableIds = [
-    'mapBrandText',
-    'timeText',
-    'dateText',
-    'dayText',
-    'addressText',
-    'coordText',
-    'altitudeText',
-    'photoCodeLabel',
-    'photoCodeValue',
-    'verticalVerifiedText',
-    'photoByText',
-    'brandYellowText',
-    'brandWhiteText',
-  ];
-
-  const theme2EditableIds = [
-    't2BadgeTop',
-    't2BadgeBottom',
-    't2LegalText',
-    't2TitleText',
-    't2AddressText',
-    't2LatLongText',
-    't2DateTimeText',
-    't2WindText',
-    't2HumidityText',
-    't2MagnetText',
-    't2TempText',
-    't2CompassText',
-    't2AltitudeText',
-    't2TagText',
-  ];
-
-  const allEditableIds = [...theme1EditableIds, ...theme2EditableIds];
+  const allEditableIds = Object.values(THEME_CONFIGS).flatMap((cfg) => Object.keys(cfg.texts));
   const els = {};
   allEditableIds.forEach((id) => {
     els[id] = document.getElementById(id);
@@ -382,7 +424,6 @@
     return `${(kb / 1024).toFixed(2)} MB`;
   }
 
-  // Responsive unit scaling & Portrait / Landscape detection!
   function updateMarkerScale() {
     const rect = photoImg.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -392,10 +433,9 @@
     photoStage.dataset.orientation = state.orientation;
 
     const minDim = Math.min(rect.width, rect.height);
-    const u1 = minDim / 564;
-    const u2 = minDim / 701;
-    photoStage.style.setProperty('--u', `${u1}px`);
-    photoStage.style.setProperty('--u2', `${u2}px`);
+    photoStage.style.setProperty('--u', `${minDim / 564}px`);
+    photoStage.style.setProperty('--u2', `${minDim / 701}px`);
+    photoStage.style.setProperty('--u3', `${minDim / 576}px`);
   }
 
   const resizeObserver = new ResizeObserver(() => updateMarkerScale());
@@ -403,10 +443,10 @@
   window.addEventListener('resize', updateMarkerScale);
 
   // =========================================================================
-  // THEME SWITCHER (TEMA 1 <-> TEMA 2)
+  // 5-THEME SWITCHER
   // =========================================================================
   function switchTheme(themeName) {
-    if (themeName !== 'theme1' && themeName !== 'theme2') return;
+    if (!THEME_CONFIGS[themeName]) return;
     state.activeTheme = themeName;
     photoStage.dataset.activeTheme = themeName;
 
@@ -414,21 +454,21 @@
       tab.classList.toggle('active', tab.dataset.theme === themeName);
     });
 
-    const isT2 = themeName === 'theme2';
-    theme1Layer.hidden = isT2;
-    theme2Layer.hidden = !isT2;
-    syncCodeWrap.hidden = isT2;
-    activeThemeBadge.textContent = isT2 ? 'TEMA 2: GPS MAP CAMERA' : 'TEMA 1: TIMEMARK';
+    Object.keys(themeLayers).forEach((k) => {
+      themeLayers[k].hidden = k !== themeName;
+    });
 
-    // If user hasn't picked a custom location yet, load the theme's authentic default map & style!
+    syncCodeWrap.hidden = themeName !== 'theme1';
+    const cfg = THEME_CONFIGS[themeName];
+    activeThemeBadge.textContent = cfg.badgeLabel;
+
     if (!state.userOverrodeLocation) {
-      const def = isT2 ? THEME2_DEFAULTS : THEME1_DEFAULTS;
-      state.lat = def.lat;
-      state.lon = def.lon;
-      state.zoom = def.zoom;
-      state.coneAngle = def.coneAngle;
+      state.lat = cfg.lat;
+      state.lon = cfg.lon;
+      state.zoom = cfg.zoom;
+      state.coneAngle = cfg.coneAngle;
       if (state.mapMode !== 'custom') {
-        state.mapMode = def.mapMode;
+        state.mapMode = cfg.mapMode;
       }
       mapZoomInput.value = String(state.zoom);
       mapZoomVal.textContent = String(state.zoom);
@@ -437,36 +477,28 @@
       updateMapModeButtons();
       loadMapTilesFromApi(false);
     } else {
-      // Even when user already searched a location, Tema 2 looks best in satellite unless customized
       refreshAllMapsAndIcons();
     }
 
     updateMarkerScale();
-    if (!compressPopover.hidden) {
-      scheduleEstimateUpdate();
-    }
+    if (!compressPopover.hidden) scheduleEstimateUpdate();
   }
 
   themeTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       switchTheme(tab.dataset.theme);
-      showToast(
-        tab.dataset.theme === 'theme2'
-          ? 'Beralih ke Tema 2 (GPS Map Camera)'
-          : 'Beralih ke Tema 1 (Timemark)'
-      );
+      showToast(`Beralih ke ${THEME_CONFIGS[tab.dataset.theme].badgeLabel}`);
     });
   });
 
   // =========================================================================
-  // TEMA 2 COLORFUL VECTOR ICON RENDERERS (Shared by Live DOM & HD Exporter!)
+  // VECTOR CANVAS RENDERERS FOR TEMA 2, TEMA 3, TEMA 4 & TEMA 5
   // =========================================================================
   function drawGmcBadgeIconToContext(ctx, S) {
     const k = S / 64;
     ctx.save();
     ctx.clearRect(0, 0, S, S);
 
-    // Sky-blue map square background
     const bgGrad = ctx.createLinearGradient(0, 0, 0, S);
     bgGrad.addColorStop(0, '#2a85f2');
     bgGrad.addColorStop(0.6, '#71c6ff');
@@ -475,7 +507,6 @@
     ctx.fillStyle = bgGrad;
     ctx.fill();
 
-    // Subtle white map clouds/continents
     ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
     ctx.beginPath();
     ctx.arc(13 * k, 32 * k, 9 * k, 0, Math.PI * 2);
@@ -483,7 +514,6 @@
     ctx.arc(48 * k, 38 * k, 7 * k, 0, Math.PI * 2);
     ctx.fill();
 
-    // Viewfinder white corner brackets
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 2.2 * k;
     const c = 6 * k;
@@ -501,7 +531,6 @@
       ctx.stroke();
     });
 
-    // Bottom mini GPS banner strip inside app icon
     ctx.fillStyle = 'rgba(18, 52, 68, 0.85)';
     drawRoundedRectPath(ctx, 10 * k, 45 * k, 44 * k, 12 * k, 2 * k);
     ctx.fill();
@@ -512,7 +541,6 @@
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(24 * k, 52.5 * k, 20 * k, 2 * k);
 
-    // Golden-orange teardrop pin in center
     const tipX = 32 * k;
     const tipY = 46 * k;
     const headY = 23 * k;
@@ -529,7 +557,6 @@
     ctx.fillStyle = pinG;
     ctx.fill();
 
-    // Glossy black camera lens inside golden pin
     ctx.beginPath();
     ctx.arc(tipX, headY, 8.2 * k, 0, Math.PI * 2);
     ctx.fillStyle = '#18181b';
@@ -538,11 +565,89 @@
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
 
-    // Specular white highlight on lens
     ctx.beginPath();
     ctx.arc(tipX - 2.6 * k, headY - 2.6 * k, 2.1 * k, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.fill();
+    ctx.restore();
+  }
+
+  // Tema 3 "Journey Stamp" App Icon (matching t3_badge.png!)
+  function drawJourneyAppIconToContext(ctx, S) {
+    const k = S / 56;
+    ctx.save();
+    ctx.clearRect(0, 0, S, S);
+
+    drawRoundedRectPath(ctx, 0, 0, S, S, 12 * k);
+    ctx.clip();
+
+    // Sky top -> golden horizon -> dark mountain silhouette bottom
+    const skyG = ctx.createLinearGradient(0, 0, 0, S);
+    skyG.addColorStop(0, '#0284c7');
+    skyG.addColorStop(0.45, '#7dd3fc');
+    skyG.addColorStop(0.62, '#fde047');
+    skyG.addColorStop(0.68, '#292524');
+    skyG.addColorStop(1, '#0c0a09');
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, S, S);
+
+    // Mountain ridge silhouette
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath();
+    ctx.moveTo(0, 34 * k);
+    ctx.lineTo(14 * k, 27 * k);
+    ctx.lineTo(28 * k, 35 * k);
+    ctx.lineTo(44 * k, 25 * k);
+    ctx.lineTo(S, 32 * k);
+    ctx.lineTo(S, S);
+    ctx.lineTo(0, S);
+    ctx.closePath();
+    ctx.fill();
+
+    // White viewfinder corners
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 2.1 * k;
+    const m = 6 * k;
+    const len = 6.5 * k;
+    [
+      [m, m + len, m, m, m + len, m],
+      [S - m - len, m, S - m, m, S - m, m + len],
+      [m, S - m - len, m, S - m, m + len, S - m],
+      [S - m - len, S - m, S - m, S - m, S - m, S - m - len],
+    ].forEach(([x1, y1, x2, y2, x3, y3]) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y3);
+      ctx.stroke();
+    });
+
+    // Center golden-ringed dark camera lens
+    const cx = 28 * k;
+    const cy = 24 * k;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10.5 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#eab308';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#18181b';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx - 2.3 * k, cy - 2.3 * k, 2.2 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    // Tiny bottom stamp preview bar inside icon
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(11 * k, 40 * k, 7 * k, 7 * k);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(21 * k, 41 * k, 22 * k, 2.2 * k);
+    ctx.fillStyle = '#a3e635';
+    ctx.fillRect(21 * k, 45 * k, 17 * k, 2 * k);
+
     ctx.restore();
   }
 
@@ -554,7 +659,6 @@
     ctx.lineJoin = 'round';
 
     if (type === 'wind') {
-      // Cyan/blue wind swirls matching t2_sensors.png
       const g = ctx.createLinearGradient(4 * k, 0, 44 * k, 0);
       g.addColorStop(0, '#5eead4');
       g.addColorStop(0.5, '#38bdf8');
@@ -562,28 +666,24 @@
       ctx.strokeStyle = g;
       ctx.lineWidth = 4.2 * k;
 
-      // Top curl
       ctx.beginPath();
       ctx.moveTo(5 * k, 18 * k);
       ctx.lineTo(25 * k, 18 * k);
       ctx.arc(25 * k, 12.5 * k, 5.5 * k, Math.PI * 0.5, -Math.PI * 0.65, true);
       ctx.stroke();
 
-      // Middle long curl
       ctx.beginPath();
       ctx.moveTo(5 * k, 26 * k);
       ctx.lineTo(36 * k, 26 * k);
       ctx.arc(36 * k, 20 * k, 6 * k, Math.PI * 0.5, -Math.PI * 0.6, true);
       ctx.stroke();
 
-      // Bottom curl
       ctx.beginPath();
       ctx.moveTo(5 * k, 34 * k);
       ctx.lineTo(28 * k, 34 * k);
       ctx.arc(28 * k, 39.5 * k, 5.5 * k, -Math.PI * 0.5, Math.PI * 0.65, false);
       ctx.stroke();
     } else if (type === 'humidity') {
-      // Light-blue water droplet with "%" inside
       ctx.beginPath();
       ctx.moveTo(24 * k, 5 * k);
       ctx.bezierCurveTo(34 * k, 17 * k, 39 * k, 24 * k, 39 * k, 31 * k);
@@ -598,7 +698,6 @@
       ctx.fillStyle = dg;
       ctx.fill();
 
-      // White '%' symbol inside droplet
       ctx.strokeStyle = '#e0f7fa';
       ctx.lineWidth = 2.6 * k;
       ctx.beginPath();
@@ -612,7 +711,6 @@
       ctx.arc(28.5 * k, 34.5 * k, 2.7 * k, 0, Math.PI * 2);
       ctx.fill();
     } else if (type === 'magnet') {
-      // Tilted U-horseshoe magnet (blue top arm, red bottom arm, silver tips, gold sparks)
       ctx.save();
       ctx.translate(22 * k, 27 * k);
       ctx.rotate(-Math.PI / 4);
@@ -621,7 +719,6 @@
       ctx.lineWidth = 7 * k;
       ctx.lineCap = 'butt';
 
-      // Left/top half (Blue)
       ctx.strokeStyle = '#1d7dfa';
       ctx.beginPath();
       ctx.moveTo(-R, 8 * k);
@@ -629,20 +726,17 @@
       ctx.arc(0, -3 * k, R, Math.PI, Math.PI * 1.5, false);
       ctx.stroke();
 
-      // Right/bottom half (Red)
       ctx.strokeStyle = '#ef233c';
       ctx.beginPath();
       ctx.arc(0, -3 * k, R, Math.PI * 1.5, 0, false);
       ctx.lineTo(R, 8 * k);
       ctx.stroke();
 
-      // Silver pole tips
       ctx.fillStyle = '#e2e8f0';
       ctx.fillRect(-R - 3.5 * k, 7 * k, 7 * k, 5 * k);
       ctx.fillRect(R - 3.5 * k, 7 * k, 7 * k, 5 * k);
       ctx.restore();
 
-      // Golden magnetic lightning sparks at upper-right
       ctx.fillStyle = '#fbbf24';
       const drawSpark = (sx, sy) => {
         ctx.beginPath();
@@ -658,13 +752,11 @@
       drawSpark(27, 5);
       drawSpark(35, 14);
     } else if (type === 'temp') {
-      // Yellow sun peeking upper-right + soft blue cloud + raindrops
       ctx.fillStyle = '#facc15';
       ctx.beginPath();
       ctx.arc(30 * k, 16 * k, 8 * k, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sun rays
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.2 * k;
       for (let a = 0; a < 8; a++) {
@@ -675,7 +767,6 @@
         ctx.stroke();
       }
 
-      // Cloud body
       const cg = ctx.createLinearGradient(0, 14 * k, 0, 34 * k);
       cg.addColorStop(0, '#bae6fd');
       cg.addColorStop(1, '#7dd3fc');
@@ -687,7 +778,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 3 blue raindrops below cloud
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2.6 * k;
       [15, 23, 31].forEach((rx) => {
@@ -697,7 +787,6 @@
         ctx.stroke();
       });
     } else if (type === 'compass') {
-      // Dark navy rim + crisp white dial + ticks + red/blue needle
       ctx.beginPath();
       ctx.arc(24 * k, 24 * k, 19.5 * k, 0, Math.PI * 2);
       ctx.fillStyle = '#1e3a5f';
@@ -708,7 +797,6 @@
       ctx.fillStyle = '#f8fafc';
       ctx.fill();
 
-      // Cardinal ticks
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.8 * k;
       for (let i = 0; i < 8; i++) {
@@ -720,7 +808,6 @@
         ctx.stroke();
       }
 
-      // Horizontal compass needle (Red pointing right/East, Blue pointing left/West)
       ctx.beginPath();
       ctx.moveTo(24 * k, 21 * k);
       ctx.lineTo(35 * k, 24 * k);
@@ -742,7 +829,6 @@
       ctx.fillStyle = '#1e293b';
       ctx.fill();
     } else if (type === 'altitude') {
-      // Golden sun with rays rising over green hill/horizon
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2.3 * k;
       for (let i = 0; i <= 6; i++) {
@@ -758,7 +844,6 @@
       ctx.fillStyle = '#facc15';
       ctx.fill();
 
-      // Green hills at base
       ctx.beginPath();
       ctx.moveTo(5 * k, 37 * k);
       ctx.quadraticCurveTo(17 * k, 27 * k, 28 * k, 37 * k);
@@ -777,18 +862,8 @@
     ctx.restore();
   }
 
-  function renderAllTheme2StaticIcons() {
-    drawGmcBadgeIconToContext(gmcBadgeIconCanvas.getContext('2d'), gmcBadgeIconCanvas.width);
-    document.querySelectorAll('.gmc-sensor-icon').forEach((c) => {
-      drawSensorIconToContext(c.getContext('2d'), c.dataset.sensorIcon, c.width);
-    });
-  }
-
-  // Render Tema 2 Left Satellite Map + Red Camera-Lens Pin
-  function renderTheme2MapToContext(ctx, W, H) {
-    ctx.save();
-    ctx.clearRect(0, 0, W, H);
-
+  // Helper to draw center-cropped map base onto any rectangle W x H
+  function drawBaseMapRect(ctx, W, H) {
     if (state.mapMode === 'custom' && state.customMapImage) {
       const img = state.customMapImage;
       const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
@@ -809,20 +884,22 @@
       ctx.drawImage(src, sx, sy, cropW, cropH, 0, 0, W, H);
       ctx.restore();
     } else {
-      // Offline satellite-style fallback blocks
       ctx.fillStyle = '#2d3a2e';
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#475548';
-      for (let rx = 8; rx < W; rx += 42) {
-        for (let ry = 8; ry < H; ry += 38) {
-          ctx.fillRect(rx, ry, 28, 22);
+      for (let rx = 8; rx < W; rx += 36) {
+        for (let ry = 8; ry < H; ry += 32) {
+          ctx.fillRect(rx, ry, 24, 18);
         }
       }
-      ctx.fillStyle = '#1f2421';
-      ctx.fillRect(0, H * 0.46, W, H * 0.08);
     }
+  }
 
-    // Draw signature Red Teardrop Camera-Lens Pin centered in Tema 2 map!
+  function renderTheme2MapToContext(ctx, W, H) {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    drawBaseMapRect(ctx, W, H);
+
     const k = W / 187;
     const tipX = W * 0.5;
     const tipY = H * 0.59;
@@ -848,7 +925,6 @@
     ctx.fill();
     ctx.restore();
 
-    // Outer metallic white-silver ring of camera lens inside red pin
     ctx.beginPath();
     ctx.arc(tipX, headY, 10.6 * k, 0, Math.PI * 2);
     ctx.fillStyle = '#27272a';
@@ -857,7 +933,6 @@
     ctx.strokeStyle = '#e4e4e7';
     ctx.stroke();
 
-    // Inner dark lens ring
     ctx.beginPath();
     ctx.arc(tipX, headY, 8.2 * k, 0, Math.PI * 2);
     ctx.fillStyle = '#09090b';
@@ -866,13 +941,206 @@
     ctx.strokeStyle = '#71717a';
     ctx.stroke();
 
-    // Subtle lens glint
     ctx.beginPath();
     ctx.arc(tipX - 2.6 * k, headY - 2.6 * k, 1.8 * k, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.fill();
+    ctx.restore();
+  }
+
+  // Tema 3 "Journey Stamp" Rounded Map + Pink White-Bordered Pushpin Balloon (matching t3_map_pin.png!)
+  function renderTheme3MapToContext(ctx, W, H) {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    drawBaseMapRect(ctx, W, H);
+
+    const k = W / 140;
+    const cx = W * 0.5;
+    const cy = H * 0.23; // Upper-middle just like t3_map_pin.png!
+    const R = 19.5 * k;
+    const tipY = cy + R + 6 * k;
+
+    // White speech-circle outer shell + bottom triangle tip
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 4.5 * k;
+    ctx.shadowOffsetY = 1.5 * k;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 2.8 * k, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - 5.5 * k, cy + R + 0.8 * k);
+    ctx.lineTo(cx, tipY);
+    ctx.lineTo(cx + 5.5 * k, cy + R + 0.8 * k);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Vibrant pink-to-crimson circle inside white border
+    const pg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+    pg.addColorStop(0, '#fb7185');
+    pg.addColorStop(0.5, '#f43f5e');
+    pg.addColorStop(1, '#e11d48');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp white pushpin icon inside pink circle (white round head + vertical stem)
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 5 * k, 4.3 * k, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6 * k;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 1 * k);
+    ctx.lineTo(cx, cy + 9.5 * k);
+    ctx.stroke();
 
     ctx.restore();
+  }
+
+  // Tema 4 Aviation/Camera Circular Compass Rose
+  function renderTheme4CompassToContext(ctx, S) {
+    const k = S / 82;
+    const cx = S / 2;
+    const cy = S / 2;
+    const R = 37 * k;
+
+    ctx.save();
+    ctx.clearRect(0, 0, S, S);
+
+    // Translucent dark dial + crisp white ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(12, 18, 28, 0.56)';
+    ctx.fill();
+    ctx.lineWidth = 1.6 * k;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.stroke();
+
+    // Degree tick marks around dial
+    for (let i = 0; i < 36; i++) {
+      const ang = (i * 10 * Math.PI) / 180;
+      const major = i % 9 === 0;
+      const rIn = major ? R - 6.5 * k : R - 4 * k;
+      ctx.strokeStyle = major ? '#ffffff' : 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = (major ? 1.5 : 0.9) * k;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+      ctx.lineTo(cx + Math.cos(ang) * (R - 1.5 * k), cy + Math.sin(ang) * (R - 1.5 * k));
+      ctx.stroke();
+    }
+
+    // Cardinal letters N, E, S, W
+    ctx.font = `700 ${8.5 * k}px "Roboto", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f87171';
+    ctx.fillText('N', cx, cy - R + 12 * k);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('E', cx + R - 12 * k, cy);
+    ctx.fillText('S', cx, cy + R - 12 * k);
+    ctx.fillText('W', cx - R + 12 * k, cy);
+
+    // Rotating needle synced with state.coneAngle
+    const rad = (state.coneAngle * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rad);
+
+    // Red forward pointer
+    ctx.beginPath();
+    ctx.moveTo(18 * k, 0);
+    ctx.lineTo(-3 * k, -4 * k);
+    ctx.lineTo(-3 * k, 4 * k);
+    ctx.closePath();
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+
+    // White tail pointer
+    ctx.beginPath();
+    ctx.moveTo(-16 * k, 0);
+    ctx.lineTo(-3 * k, -3.5 * k);
+    ctx.lineTo(-3 * k, 3.5 * k);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fill();
+    ctx.restore();
+
+    // Center hub dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Tema 5 Circular GeoCam Radar Map
+  function renderTheme5RadarToContext(ctx, S) {
+    const k = S / 86;
+    const cx = S / 2;
+    const cy = S / 2;
+
+    ctx.save();
+    ctx.clearRect(0, 0, S, S);
+    ctx.beginPath();
+    ctx.arc(cx, cy, S / 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    drawBaseMapRect(ctx, S, S);
+
+    // Subtle radar crosshair rings
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 1 * k;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24 * k, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Cyan directional sweep cone
+    const rad = (state.coneAngle * Math.PI) / 180;
+    const span = (34 * Math.PI) / 180;
+    const rg = ctx.createRadialGradient(cx, cy, 2 * k, cx, cy, 34 * k);
+    rg.addColorStop(0, 'rgba(56, 189, 248, 0.65)');
+    rg.addColorStop(1, 'rgba(56, 189, 248, 0.04)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, 34 * k, rad - span, rad + span);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing cyan-blue GPS pulse dot in center
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7.5 * k, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.6 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.1 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#0284c7';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function renderAllStaticIcons() {
+    drawGmcBadgeIconToContext(gmcBadgeIconCanvas.getContext('2d'), gmcBadgeIconCanvas.width);
+    drawJourneyAppIconToContext(jsAppIconCanvas.getContext('2d'), jsAppIconCanvas.width);
+    document.querySelectorAll('.gmc-sensor-icon').forEach((c) => {
+      drawSensorIconToContext(c.getContext('2d'), c.dataset.sensorIcon, c.width);
+    });
   }
 
   // =========================================================================
@@ -896,9 +1164,7 @@
   async function isHeicBlob(file) {
     const type = (file.type || '').toLowerCase();
     const name = (file.name || '').toLowerCase();
-    if (type.includes('heic') || type.includes('heif') || /\.(heic|heif)$/.test(name)) {
-      return true;
-    }
+    if (type.includes('heic') || type.includes('heif') || /\.(heic|heif)$/.test(name)) return true;
     return hasHeicMagicBytes(file);
   }
 
@@ -927,26 +1193,17 @@
     }
     if (typeof window.HeicTo === 'function') {
       try {
-        const outBlob = await window.HeicTo({
-          blob: file,
-          type: 'image/jpeg',
-          quality: 0.94,
-        });
+        const outBlob = await window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.94 });
         if (outBlob) return outBlob;
       } catch (err) {
         console.warn('HeicTo fallback to heic2any:', err);
       }
     }
-
     if (typeof window.heic2any !== 'function') {
       await loadScriptOnce('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
     }
     if (typeof window.heic2any === 'function') {
-      const res = await window.heic2any({
-        blob: file,
-        toType: 'image/jpeg',
-        quality: 0.94,
-      });
+      const res = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.94 });
       return Array.isArray(res) ? res[0] : res;
     }
     throw new Error('Library konversi HEIC tidak dapat dimuat.');
@@ -969,7 +1226,7 @@
   }
 
   // =========================================================================
-  // TIME & CUSTOM DATE/TIME PICKER (Updates Both Tema 1 & Tema 2!)
+  // TIME & CUSTOM DATE/TIME PICKER (Updates ALL 5 Themes!)
   // =========================================================================
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -982,27 +1239,42 @@
     const H24 = dateObj.getHours();
     const hh24 = String(H24).padStart(2, '0');
     const mm = String(dateObj.getMinutes()).padStart(2, '0');
-    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const ss = String(dateObj.getSeconds()).padStart(2, '0');
+    const dNum = dateObj.getDate();
+    const dd = String(dNum).padStart(2, '0');
     const mIdx = dateObj.getMonth();
     const mmNum = String(mIdx + 1).padStart(2, '0');
     const yyyy = dateObj.getFullYear();
     const dIdx = dateObj.getDay();
 
-    // Tema 1 format: "13:44", "25 Sep 2026", "Fri"
     const monthName = state.dayLang === 'en' ? MONTHS_EN[mIdx] : MONTHS_ID[mIdx];
     let dayShort = DAYS_EN_SHORT[dIdx];
     if (state.dayLang === 'id') dayShort = DAYS_ID_SHORT[dIdx];
     else if (state.dayLang === 'id-full') dayShort = DAYS_ID_FULL[dIdx];
+    const dayLong = state.dayLang === 'en' ? DAYS_EN_FULL[dIdx] : DAYS_ID_FULL[dIdx];
 
+    const ampm = H24 >= 12 ? 'PM' : 'AM';
+    const h12NoPad = String(H24 % 12 || 12);
+    const h12Pad = h12NoPad.padStart(2, '0');
+
+    // Tema 1
     els.timeText.textContent = `${hh24}:${mm}`;
     els.dateText.textContent = `${dd} ${monthName} ${yyyy}`;
     els.dayText.textContent = dayShort;
 
-    // Tema 2 format: "09/12/2026 Wednesday, 12:39 PM"
-    const ampm = H24 >= 12 ? 'PM' : 'AM';
-    const h12 = String(H24 % 12 || 12).padStart(2, '0');
-    const dayLong = state.dayLang === 'en' ? DAYS_EN_FULL[dIdx] : DAYS_ID_FULL[dIdx];
-    els.t2DateTimeText.textContent = `${dd}/${mmNum}/${yyyy} ${dayLong}, ${h12}:${mm} ${ampm}`;
+    // Tema 2
+    els.t2DateTimeText.textContent = `${dd}/${mmNum}/${yyyy} ${dayLong}, ${h12Pad}:${mm} ${ampm}`;
+
+    // Tema 3 ("Dec 9, 2026" & "12:42 PM")
+    els.t3DateText.textContent = `${monthName} ${dNum}, ${yyyy}`;
+    els.t3TimeText.textContent = `${h12NoPad}:${mm} ${ampm}`;
+
+    // Tema 4 ("09 Dec 2026  12:42:18")
+    els.t4DateTimeText.textContent = `${dd} ${monthName} ${yyyy}  ${hh24}:${mm}:${ss}`;
+
+    // Tema 5 ("12:42" & "Wednesday, 09 Dec 2026")
+    els.t5TimePill.textContent = `${hh24}:${mm}`;
+    els.t5DateText.textContent = `${dayLong}, ${dd} ${monthName} ${yyyy}`;
 
     customDateInput.value = `${yyyy}-${mmNum}-${dd}`;
     customTimeInput.value = `${hh24}:${mm}`;
@@ -1014,10 +1286,8 @@
     if (!dVal) return;
     const [y, m, d] = dVal.split('-').map(Number);
     const [hh, mm] = tVal.split(':').map(Number);
-    const dt = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
-    if (!isNaN(dt.getTime())) {
-      applyDateObjectToMarker(dt);
-    }
+    const dt = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 18);
+    if (!isNaN(dt.getTime())) applyDateObjectToMarker(dt);
   }
 
   btnNow.addEventListener('click', () => {
@@ -1064,21 +1334,19 @@
     if (!compressPopover.hidden) scheduleEstimateUpdate();
   });
 
-  tmMapBox.addEventListener('click', (e) => {
-    if (e.target === els.mapBrandText) return;
+  const openMapSettingsOnWidgetClick = (e, ignoreEl) => {
+    if (ignoreEl && e.target === ignoreEl) return;
     e.stopPropagation();
     closeAllPopovers();
     mapPopover.hidden = false;
     setTimeout(() => placeSearchInput.focus(), 40);
-  });
+  };
 
-  gmcMapWrap.addEventListener('click', (e) => {
-    if (e.target === els.t2LegalText) return;
-    e.stopPropagation();
-    closeAllPopovers();
-    mapPopover.hidden = false;
-    setTimeout(() => placeSearchInput.focus(), 40);
-  });
+  tmMapBox.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, els.mapBrandText));
+  gmcMapWrap.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, els.t2LegalText));
+  jsMapWrap.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, els.t3LegalText));
+  tcCompassBox.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, null));
+  gcRadarWrap.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, null));
 
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -1097,7 +1365,10 @@
       !mapPopover.contains(e.target) &&
       e.target !== btnMapSettings &&
       !tmMapBox.contains(e.target) &&
-      !gmcMapWrap.contains(e.target)
+      !gmcMapWrap.contains(e.target) &&
+      !jsMapWrap.contains(e.target) &&
+      !tcCompassBox.contains(e.target) &&
+      !gcRadarWrap.contains(e.target)
     ) {
       mapPopover.hidden = true;
     }
@@ -1107,23 +1378,34 @@
   });
 
   // =========================================================================
-  // COORDINATES, GEOCODING, ELEVATION, WEATHER & MAP TILE API
+  // COORDINATES, GEOCODING, ELEVATION, WEATHER & MAP TILE API (ALL 5 THEMES!)
   // =========================================================================
-  function formatTimemarkCoord(lat, lon) {
+  function applyCoordsToAllThemes(lat, lon) {
     const ns = lat < 0 ? 'S' : 'N';
     const ew = lon < 0 ? 'W' : 'E';
-    return `Coordinate: ${Math.abs(lat).toFixed(6)}°${ns}, ${Math.abs(lon).toFixed(6)}°${ew}`;
-  }
+    const absLat6 = Math.abs(lat).toFixed(6);
+    const absLon6 = Math.abs(lon).toFixed(6);
+    const absLat4 = Math.abs(lat).toFixed(4);
+    const absLon4 = Math.abs(lon).toFixed(4);
 
-  function formatGmcCoord(lat, lon) {
-    return `Lat ${lat.toFixed(6)}° Long ${lon.toFixed(6)}°`;
+    // Tema 1
+    els.coordText.textContent = `Coordinate: ${absLat6}°${ns}, ${absLon6}°${ew}`;
+    // Tema 2
+    els.t2LatLongText.textContent = `Lat ${lat.toFixed(6)}° Long ${lon.toFixed(6)}°`;
+    // Tema 3
+    els.t3LatText.textContent = `Lat : ${absLat4}° ${ns}`;
+    els.t3LongText.textContent = `Long : ${absLon4}° ${ew}`;
+    // Tema 4
+    els.t4CoordText.textContent = `${absLat6}°${ns}  ${absLon6}°${ew}`;
+    // Tema 5
+    els.t5CoordChip.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
   }
 
   function parseCoordinates(str) {
     const cleaned = String(str || '')
       .replace(/^Coordinate\s*:\s*/i, '')
-      .replace(/Lat\s*/i, '')
-      .replace(/Long\s*/i, ', ')
+      .replace(/Lat\s*:?\s*/i, '')
+      .replace(/Long\s*:?\s*/i, ', ')
       .trim();
     const regex = /(-?\d+(?:\.\d+)?)\s*°?\s*([NSns])?\s*[,;/\s]+\s*(-?\d+(?:\.\d+)?)\s*°?\s*([EWew])?/;
     const m = cleaned.match(regex);
@@ -1165,6 +1447,8 @@
       a.hamlet ||
       item.name ||
       '';
+    const houseNo = a.house_number ? `No. ${a.house_number}` : '';
+    const streetWithNo = [primary, houseNo].filter(Boolean).join(' ');
     const district = a.suburb || a.city_district || a.municipality || a.village || '';
     const city = a.city || a.county || a.town || a.municipality || '';
     const stateClean = cleanStateName(a.state || a.region || '');
@@ -1176,7 +1460,6 @@
       if (t && !arr.some((x) => x.toLowerCase() === t.toLowerCase())) arr.push(t);
     };
 
-    // Tema 1 short 3-part address: "Jalan Bantul, Bantul, Yogyakarta"
     const t1Parts = [];
     [primary, city || district, stateClean || country].forEach((p) => uniqPush(t1Parts, p));
     const shortAddr =
@@ -1184,17 +1467,27 @@
         ? t1Parts.join(', ')
         : (item.display_name || '').split(',').slice(0, 3).map((s) => s.trim()).join(', ');
 
-    // Tema 2 Gold Title: "Yogyakarta, Yogyakarta, Indonesia" (City, State, Country)
-    const titleParts = [city || district || stateClean, stateClean || city, country].filter(Boolean);
-    const t2Title = titleParts.join(', ');
+    const t2Title = [city || district || stateClean, stateClean || city, country].filter(Boolean).join(', ');
+    const cityCountry = [city || stateClean || district, country].filter(Boolean).join(', ');
+    const streetDistrict = [streetWithNo || primary, district].filter(Boolean).join(', ') || shortAddr;
 
-    // Tema 2 Full Street Address: "Jalan Kyai Mojo, Jetis, Yogyakarta, Yogyakarta, Indonesia, 55231"
-    const t2FullParts = [primary, district, city, stateClean, country, postcode].filter(
+    const t2FullParts = [streetWithNo || primary, district, city, stateClean, country, postcode].filter(
       (x) => x && String(x).trim()
     );
     const t2FullAddr = t2FullParts.length > 0 ? t2FullParts.join(', ') : item.display_name || shortAddr;
 
-    return { shortAddr, t2Title, t2FullAddr };
+    // Tema 3 compact multi-line address (truncated cleanly around 58 chars like Journey Stamp)
+    const t3Raw = [streetWithNo || primary, city, district, stateClean, country].filter(Boolean).join(', ');
+    const t3Addr = t3Raw.length > 58 ? `${t3Raw.slice(0, 55)}...` : t3Raw;
+
+    return {
+      shortAddr,
+      t2Title,
+      t2FullAddr,
+      cityCountry,
+      streetDistrict,
+      t3Addr: t3Addr || shortAddr,
+    };
   }
 
   async function fetchReverseDetails(lat, lon) {
@@ -1221,9 +1514,7 @@
 
       if (elevRes && elevRes.ok) {
         const ed = await elevRes.json();
-        if (ed && Array.isArray(ed.elevation) && typeof ed.elevation[0] === 'number') {
-          out.elevation = ed.elevation[0];
-        }
+        if (ed && Array.isArray(ed.elevation) && typeof ed.elevation[0] === 'number') out.elevation = ed.elevation[0];
       }
       if (wxRes && wxRes.ok) {
         const wd = await wxRes.json();
@@ -1238,11 +1529,18 @@
   }
 
   function canvasAngleToCompassLabel(canvasDeg) {
-    // canvasAngle: 0=E(90°), 90=S(180°), 180=W(270°), 270=N(0°)
     const bearing = Math.round((canvasDeg + 90) % 360);
     const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const dir = dirs[Math.round(bearing / 45) % 8];
     return `${bearing}° ${dir}`;
+  }
+
+  function refreshTheme4And5TelemetryStrings() {
+    const comp = canvasAngleToCompassLabel(state.coneAngle);
+    els.t2CompassText.textContent = comp;
+    els.t4TelemetryText.textContent = `Alt: ${state.lastElevM.toFixed(1)}m • ${comp} • ${state.lastTempC}°C`;
+    els.t5AltChip.textContent = `Alt ${state.lastElevM.toFixed(1)}m`;
+    els.t5WeatherChip.textContent = `${state.lastTempC}°C • ${state.lastWindKmh} km/h`;
   }
 
   function getTileUrl(provider, z, x, y) {
@@ -1340,27 +1638,33 @@
     state.lat = lat;
     state.lon = lon;
 
-    // Update coordinates in BOTH Tema 1 & Tema 2
-    els.coordText.textContent = formatTimemarkCoord(lat, lon);
-    els.t2LatLongText.textContent = formatGmcCoord(lat, lon);
+    applyCoordsToAllThemes(lat, lon);
 
     if (state.mapMode === 'custom') {
-      state.mapMode = state.activeTheme === 'theme2' ? 'satellite' : 'apple-osm';
+      state.mapMode = ['theme2', 'theme3'].includes(state.activeTheme) ? 'satellite' : 'apple-osm';
       updateMapModeButtons();
     }
 
     const tilePromise = loadMapTilesFromApi(true);
-    const addrPromise = opts.addrDetails
-      ? Promise.resolve(opts.addrDetails)
-      : fetchReverseDetails(lat, lon);
+    const addrPromise = opts.addrDetails ? Promise.resolve(opts.addrDetails) : fetchReverseDetails(lat, lon);
     const envPromise = fetchElevationAndWeather(lat, lon);
 
     const [addrInfo, env] = await Promise.all([addrPromise, envPromise, tilePromise]);
 
     if (addrInfo) {
-      if (addrInfo.shortAddr) els.addressText.textContent = addrInfo.shortAddr;
+      if (addrInfo.shortAddr) {
+        els.addressText.textContent = addrInfo.shortAddr;
+        els.t5StreetText.textContent = addrInfo.shortAddr;
+      }
       if (addrInfo.t2Title) els.t2TitleText.textContent = addrInfo.t2Title;
       if (addrInfo.t2FullAddr) els.t2AddressText.textContent = addrInfo.t2FullAddr;
+      if (addrInfo.cityCountry) {
+        els.t3TitleText.textContent = addrInfo.cityCountry;
+        els.t4CityText.textContent = addrInfo.cityCountry;
+        els.t5CityText.textContent = addrInfo.cityCountry;
+      }
+      if (addrInfo.t3Addr) els.t3AddressText.textContent = addrInfo.t3Addr;
+      if (addrInfo.streetDistrict) els.t4StreetText.textContent = addrInfo.streetDistrict;
     }
 
     const finalElev =
@@ -1369,13 +1673,20 @@
         : env.elevation;
 
     if (typeof finalElev === 'number' && !isNaN(finalElev)) {
+      state.lastElevM = finalElev;
       els.altitudeText.textContent = `Altitude: ${finalElev.toFixed(1)}m`;
       els.t2AltitudeText.textContent = `${finalElev.toFixed(2)} m`;
     }
-    if (env.windKmh !== null) els.t2WindText.textContent = `${env.windKmh} km/h`;
+    if (env.windKmh !== null) {
+      state.lastWindKmh = env.windKmh;
+      els.t2WindText.textContent = `${env.windKmh} km/h`;
+    }
     if (env.humidity !== null) els.t2HumidityText.textContent = `${env.humidity}%`;
-    if (env.tempC !== null) els.t2TempText.textContent = `${env.tempC} °C`;
-
+    if (env.tempC !== null) {
+      state.lastTempC = env.tempC;
+      els.t2TempText.textContent = `${env.tempC} °C`;
+    }
+    refreshTheme4And5TelemetryStrings();
     refreshAllMapsAndIcons();
   }
 
@@ -1401,7 +1712,7 @@
           state.coneAngle = Math.round((heading - 90 + 360) % 360);
           coneAngleInput.value = String(state.coneAngle);
           coneAngleVal.textContent = `${state.coneAngle}°`;
-          els.t2CompassText.textContent = canvasAngleToCompassLabel(state.coneAngle);
+          refreshTheme4And5TelemetryStrings();
         }
         await updateFullLocation(latitude, longitude, {
           altitudeMeters: typeof altitude === 'number' ? altitude : undefined,
@@ -1474,6 +1785,7 @@
             const stateClean = cleanStateName(p.state || '');
             const country = p.country || 'Indonesia';
             const shortAddr = [p.name || p.street, city, stateClean || country].filter(Boolean).join(', ');
+            const cityCountry = [city || stateClean, country].filter(Boolean).join(', ');
             return {
               lat,
               lon,
@@ -1481,6 +1793,9 @@
                 shortAddr,
                 t2Title: [city || stateClean, stateClean || city, country].filter(Boolean).join(', '),
                 t2FullAddr: [p.name, p.street, p.district, city, stateClean, country, p.postcode].filter(Boolean).join(', '),
+                cityCountry,
+                streetDistrict: [p.name || p.street, p.district || city].filter(Boolean).join(', '),
+                t3Addr: shortAddr,
               },
               fullLabel: [p.name, p.street, city, p.state, country].filter(Boolean).join(', '),
             };
@@ -1528,11 +1843,18 @@
     }
   });
 
+  function getActiveThemeCoordinateString() {
+    if (state.activeTheme === 'theme2') return els.t2LatLongText.textContent;
+    if (state.activeTheme === 'theme3') return `${els.t3LatText.textContent}, ${els.t3LongText.textContent}`;
+    if (state.activeTheme === 'theme4') return els.t4CoordText.textContent;
+    if (state.activeTheme === 'theme5') return els.t5CoordChip.textContent;
+    return els.coordText.textContent;
+  }
+
   btnSyncFromCoord.addEventListener('click', async () => {
-    const srcText = state.activeTheme === 'theme2' ? els.t2LatLongText.textContent : els.coordText.textContent;
-    const parsed = parseCoordinates(srcText || '');
+    const parsed = parseCoordinates(getActiveThemeCoordinateString() || '');
     if (!parsed) {
-      showToast('Format koordinat tidak valid.');
+      showToast('Format koordinat pada tema aktif tidak valid.');
       return;
     }
     showToast('Memperbarui peta, alamat & cuaca dari koordinat...');
@@ -1541,10 +1863,10 @@
   });
 
   let coordDebounce = null;
-  const onManualCoordEdit = (el) => {
+  const triggerDebouncedMapReload = () => {
     clearTimeout(coordDebounce);
     coordDebounce = setTimeout(() => {
-      const parsed = parseCoordinates(el.textContent || '');
+      const parsed = parseCoordinates(getActiveThemeCoordinateString() || '');
       if (parsed) {
         state.userOverrodeLocation = true;
         state.lat = parsed.lat;
@@ -1553,8 +1875,9 @@
       }
     }, 650);
   };
-  els.coordText.addEventListener('input', () => onManualCoordEdit(els.coordText));
-  els.t2LatLongText.addEventListener('input', () => onManualCoordEdit(els.t2LatLongText));
+  ['coordText', 't2LatLongText', 't3LatText', 't3LongText', 't4CoordText', 't5CoordChip'].forEach((id) => {
+    els[id].addEventListener('input', triggerDebouncedMapReload);
+  });
 
   // =========================================================================
   // TEMA 1 MINI MAP CANVAS RENDERER
@@ -1601,26 +1924,20 @@
     ctx.fillRect(0, 0, S, S);
 
     ctx.fillStyle = '#f3efe7';
-    const blocks = [
+    [
       [[8, 8], [58, 12], [50, 48], [6, 42]],
       [[98, 6], [146, 10], [142, 54], [88, 46]],
       [[10, 65], [56, 72], [44, 118], [8, 110]],
       [[84, 72], [144, 76], [145, 134], [72, 128]],
-    ];
-    blocks.forEach((poly) => {
+    ].forEach((poly) => {
       ctx.beginPath();
-      poly.forEach(([x, y], idx) => {
-        if (idx === 0) ctx.moveTo(x * k, y * k);
-        else ctx.lineTo(x * k, y * k);
-      });
+      poly.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x * k, y * k) : ctx.lineTo(x * k, y * k)));
       ctx.closePath();
       ctx.fill();
     });
 
     ctx.strokeStyle = '#9dd4f0';
     ctx.lineWidth = 1.7 * k;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(41 * k, 0);
     ctx.bezierCurveTo(34 * k, 12 * k, 20 * k, 20 * k, 18 * k, 36 * k);
@@ -1644,10 +1961,7 @@
       ctx.lineWidth = width * k;
       paths.forEach((pts) => {
         ctx.beginPath();
-        pts.forEach(([x, y], i) => {
-          if (i === 0) ctx.moveTo(x * k, y * k);
-          else ctx.lineTo(x * k, y * k);
-        });
+        pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * k, y * k) : ctx.lineTo(x * k, y * k)));
         ctx.stroke();
       });
     };
@@ -1688,7 +2002,6 @@
     const k = S / 151;
     const tipX = 75.5 * k;
     const tipY = 76.5 * k;
-
     const centerRad = (headingDeg * Math.PI) / 180;
     const halfSpan = (32 * Math.PI) / 180;
     const coneRadius = 43 * k;
@@ -1756,7 +2069,10 @@
   function refreshAllMapsAndIcons() {
     renderTheme1MiniMapToContext(miniMapCanvas.getContext('2d'), miniMapCanvas.width);
     renderTheme2MapToContext(gmcMapCanvas.getContext('2d'), gmcMapCanvas.width, gmcMapCanvas.height);
-    renderAllTheme2StaticIcons();
+    renderTheme3MapToContext(jsMapCanvas.getContext('2d'), jsMapCanvas.width, jsMapCanvas.height);
+    renderTheme4CompassToContext(tcCompassCanvas.getContext('2d'), tcCompassCanvas.width);
+    renderTheme5RadarToContext(gcRadarCanvas.getContext('2d'), gcRadarCanvas.width);
+    renderAllStaticIcons();
 
     const isDarkMap = state.mapMode === 'satellite';
     const mapBrandWrap = tmMapBox.querySelector('.tm-map-brand');
@@ -1796,7 +2112,7 @@
   coneAngleInput.addEventListener('input', () => {
     state.coneAngle = Number(coneAngleInput.value);
     coneAngleVal.textContent = `${state.coneAngle}°`;
-    els.t2CompassText.textContent = canvasAngleToCompassLabel(state.coneAngle);
+    refreshTheme4And5TelemetryStrings();
     refreshAllMapsAndIcons();
   });
 
@@ -1879,10 +2195,10 @@
     ctx.textAlign = 'center';
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
     ctx.shadowBlur = 8;
-    ctx.fillText('CONTOH KANVAS — UPLOAD FOTO (.HEIC / JPG / PNG)', w * 0.52, h * 0.38);
+    ctx.fillText('CONTOH KANVAS — UPLOAD FOTO (.HEIC / JPG / PNG)', w * 0.52, h * 0.36);
     ctx.font = '400 16px "Roboto", sans-serif';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.fillText('Otomatis menyesuaikan foto Portrait & Landscape • Klik teks untuk edit!', w * 0.52, h * 0.425);
+    ctx.fillText('5 Pilihan Tema • Otomatis Portrait & Landscape • Klik teks untuk edit!', w * 0.52, h * 0.405);
     ctx.restore();
 
     return c.toDataURL('image/jpeg', 0.92);
@@ -1928,7 +2244,6 @@
     }
   }
 
-  // Rotate photo 90 deg clockwise & automatically adapt Portrait <-> Landscape marker layout!
   btnRotatePhoto.addEventListener('click', () => {
     if (!photoImg.complete || !photoImg.naturalWidth) return;
     if (state.isUsingSamplePhoto) {
@@ -1986,9 +2301,7 @@
     }
   });
   window.addEventListener('dragover', (e) => {
-    if (!appShell.hidden && e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-      e.preventDefault();
-    }
+    if (!appShell.hidden && e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
   });
   window.addEventListener('dragleave', () => {
     dragDepth = Math.max(0, dragDepth - 1);
@@ -2064,9 +2377,7 @@
     } else {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ123456789';
       let code = '';
-      for (let i = 0; i < 14; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
+      for (let i = 0; i < 14; i++) code += chars[Math.floor(Math.random() * chars.length)];
       els.photoCodeValue.textContent = code;
       els.verticalVerifiedText.textContent = `${code}  Timemark Verified`;
       showToast(`Photo Code baru: ${code}`);
@@ -2074,25 +2385,24 @@
   });
 
   btnReset.addEventListener('click', () => {
-    theme1EditableIds.forEach((id) => {
-      els[id].textContent = THEME1_DEFAULTS[id];
-    });
-    theme2EditableIds.forEach((id) => {
-      els[id].textContent = THEME2_DEFAULTS[id];
+    Object.values(THEME_CONFIGS).forEach((cfg) => {
+      Object.entries(cfg.texts).forEach(([id, val]) => {
+        els[id].textContent = val;
+      });
     });
     state.userOverrodeLocation = false;
     state.dayLang = 'en';
     dayLangSelect.value = 'en';
 
-    const def = state.activeTheme === 'theme2' ? THEME2_DEFAULTS : THEME1_DEFAULTS;
-    state.lat = def.lat;
-    state.lon = def.lon;
-    state.zoom = def.zoom;
-    state.coneAngle = def.coneAngle;
-    state.mapMode = def.mapMode;
+    const cfg = THEME_CONFIGS[state.activeTheme];
+    state.lat = cfg.lat;
+    state.lon = cfg.lon;
+    state.zoom = cfg.zoom;
+    state.coneAngle = cfg.coneAngle;
+    state.mapMode = cfg.mapMode;
 
-    customDateInput.value = def.customDateVal;
-    customTimeInput.value = def.customTimeVal;
+    customDateInput.value = cfg.customDateVal;
+    customTimeInput.value = cfg.customTimeVal;
     mapZoomInput.value = String(state.zoom);
     mapZoomVal.textContent = String(state.zoom);
     coneAngleInput.value = String(state.coneAngle);
@@ -2232,7 +2542,7 @@
   });
 
   // =========================================================================
-  // HIGH-RES VECTOR-SHARP CANVAS EXPORTER (BOTH TEMA 1 & TEMA 2!)
+  // HIGH-RES VECTOR-SHARP CANVAS EXPORTER FOR ALL 5 THEMES!
   // =========================================================================
   function drawRoundedRectPath(ctx, x, y, w, h, r) {
     const radius = Math.min(r, w / 2, h / 2);
@@ -2279,7 +2589,6 @@
     ctx.restore();
   }
 
-  // Word-wrap multi-line text inside maxW (for Tema 2 2-line street address)
   function drawWrappedTextCanvas(ctx, text, x, topY, maxW, lineHeight, font, color) {
     if (!text) return;
     ctx.save();
@@ -2330,7 +2639,6 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // 1. Base Photo
     ctx.drawImage(photoImg, 0, 0, outW, outH);
 
     const drawCenteredLine = (text, x, centerY, font, color, shadowBlurPx = 0, align = 'left', letterSp = 0) => {
@@ -2342,9 +2650,9 @@
       ctx.textAlign = align;
       const metrics = ctx.measureText(text);
       if (shadowBlurPx > 0) {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
         ctx.shadowBlur = shadowBlurPx;
-        ctx.shadowOffsetY = Math.max(1, shadowBlurPx * 0.3);
+        ctx.shadowOffsetY = Math.max(1, shadowBlurPx * 0.28);
       }
       if (typeof metrics.actualBoundingBoxAscent === 'number') {
         ctx.textBaseline = 'alphabetic';
@@ -2363,7 +2671,6 @@
     if (state.activeTheme === 'theme2') {
       const U2 = Math.min(outW, outH) / 701;
 
-      // A. Top-Right Floating Badge
       const badgeR = toOutRect(document.getElementById('gmcBadge'));
       ctx.fillStyle = 'rgba(54, 54, 54, 0.68)';
       ctx.fillRect(badgeR.x, badgeR.y, badgeR.w, badgeR.h);
@@ -2377,35 +2684,15 @@
       ctx.drawImage(hiIconC, badgeIconR.x, badgeIconR.y, badgeIconR.w, badgeIconR.h);
 
       const bTopR = toOutRect(els.t2BadgeTop);
-      drawCenteredLine(
-        els.t2BadgeTop.textContent,
-        bTopR.x,
-        bTopR.y + bTopR.h * 0.5,
-        `600 ${14 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#ffffff',
-        0,
-        'left',
-        0.45 * U2
-      );
+      drawCenteredLine(els.t2BadgeTop.textContent, bTopR.x, bTopR.y + bTopR.h * 0.5, `600 ${14 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffffff', 0, 'left', 0.45 * U2);
 
       const bBotR = toOutRect(els.t2BadgeBottom);
-      drawCenteredLine(
-        els.t2BadgeBottom.textContent,
-        bBotR.x,
-        bBotR.y + bBotR.h * 0.5,
-        `400 ${10.8 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#f1f1f1',
-        0,
-        'left',
-        0.4 * U2
-      );
+      drawCenteredLine(els.t2BadgeBottom.textContent, bBotR.x, bBotR.y + bBotR.h * 0.5, `400 ${10.8 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#f1f1f1', 0, 'left', 0.4 * U2);
 
-      // B. Main Dark Translucent Card
       const cardR = toOutRect(document.getElementById('gmcCard'));
       ctx.fillStyle = 'rgba(34, 34, 34, 0.62)';
       ctx.fillRect(cardR.x, cardR.y, cardR.w, cardR.h);
 
-      // C. Left Satellite Map + Red Camera-Lens Pin + Legal
       const mapWrapR = toOutRect(gmcMapWrap);
       const hiMapW = Math.max(32, Math.round(mapWrapR.w));
       const hiMapH = Math.max(32, Math.round(mapWrapR.h));
@@ -2432,7 +2719,6 @@
         ctx.restore();
       }
 
-      // D. Inner Darker Rounded Header Box + Gold Title + Multi-line Address
       const hdrR = toOutRect(document.getElementById('gmcHeaderBox'));
       ctx.save();
       drawRoundedRectPath(ctx, hdrR.x, hdrR.y, hdrR.w, hdrR.h, 6 * U2);
@@ -2441,46 +2727,17 @@
       ctx.restore();
 
       const titleR = toOutRect(els.t2TitleText);
-      drawCenteredLine(
-        els.t2TitleText.textContent,
-        titleR.x,
-        titleR.y + titleR.h * 0.5,
-        `500 ${22 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#ffb602'
-      );
+      drawCenteredLine(els.t2TitleText.textContent, titleR.x, titleR.y + titleR.h * 0.5, `500 ${22 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffb602');
 
       const addrR = toOutRect(els.t2AddressText);
-      drawWrappedTextCanvas(
-        ctx,
-        els.t2AddressText.textContent,
-        addrR.x,
-        addrR.y + 1 * U2,
-        Math.max(50, hdrR.w - 16 * U2),
-        14.9 * 1.3 * U2,
-        `400 ${14.9 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#ffffff'
-      );
+      drawWrappedTextCanvas(ctx, els.t2AddressText.textContent, addrR.x, addrR.y + 1 * U2, Math.max(50, hdrR.w - 16 * U2), 14.9 * 1.3 * U2, `400 ${14.9 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffffff');
 
-      // E. Lat/Long & Date/Time lines
       const llR = toOutRect(els.t2LatLongText);
-      drawCenteredLine(
-        els.t2LatLongText.textContent,
-        llR.x,
-        llR.y + llR.h * 0.5,
-        `400 ${15.2 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#ffffff'
-      );
+      drawCenteredLine(els.t2LatLongText.textContent, llR.x, llR.y + llR.h * 0.5, `400 ${15.2 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffffff');
 
       const dtR = toOutRect(els.t2DateTimeText);
-      drawCenteredLine(
-        els.t2DateTimeText.textContent,
-        dtR.x,
-        dtR.y + dtR.h * 0.5,
-        `400 ${15.2 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        '#ffffff'
-      );
+      drawCenteredLine(els.t2DateTimeText.textContent, dtR.x, dtR.y + dtR.h * 0.5, `400 ${15.2 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffffff');
 
-      // F. 6 Sensor Icons & Values
       document.querySelectorAll('.gmc-sensor-icon').forEach((iconEl) => {
         const ir = toOutRect(iconEl);
         const sPx = Math.max(24, Math.round(ir.w));
@@ -2493,26 +2750,218 @@
 
       ['t2WindText', 't2HumidityText', 't2MagnetText', 't2TempText', 't2CompassText', 't2AltitudeText'].forEach((id) => {
         const vr = toOutRect(els[id]);
-        drawCenteredLine(
-          els[id].textContent,
-          vr.x,
-          vr.y + vr.h * 0.5,
-          `400 ${15 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-          '#ffffff'
-        );
+        drawCenteredLine(els[id].textContent, vr.x, vr.y + vr.h * 0.5, `400 ${15 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, '#ffffff');
       });
 
-      // G. Bottom-Right Tag
       const tagR = toOutRect(els.t2TagText);
-      drawCenteredLine(
-        els.t2TagText.textContent,
-        tagR.x + tagR.w,
-        tagR.y + tagR.h * 0.5,
-        `400 ${13.8 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`,
-        'rgba(255, 255, 255, 0.94)',
-        0,
-        'right'
-      );
+      drawCenteredLine(els.t2TagText.textContent, tagR.x + tagR.w, tagR.y + tagR.h * 0.5, `400 ${13.8 * U2}px -apple-system, BlinkMacSystemFont, "Roboto", sans-serif`, 'rgba(255, 255, 255, 0.94)', 0, 'right');
+
+      return outCanvas;
+    }
+
+    // =====================================================================
+    // EXPORT TEMA 3 (JOURNEY STAMP)
+    // =====================================================================
+    if (state.activeTheme === 'theme3') {
+      const U3 = Math.min(outW, outH) / 576;
+
+      // Top-Right App Icon + Pill
+      const iconR = toOutRect(jsAppIconCanvas);
+      const hiIconS = Math.max(28, Math.round(iconR.w));
+      const hiIconC = document.createElement('canvas');
+      hiIconC.width = hiIconS;
+      hiIconC.height = hiIconS;
+      drawJourneyAppIconToContext(hiIconC.getContext('2d'), hiIconS);
+      ctx.drawImage(hiIconC, iconR.x, iconR.y, iconR.w, iconR.h);
+
+      const pillR = toOutRect(document.getElementById('jsPill'));
+      ctx.save();
+      drawRoundedRectPath(ctx, pillR.x, pillR.y, pillR.w, pillR.h, 4 * U3);
+      ctx.fillStyle = 'rgba(56, 54, 52, 0.80)';
+      ctx.fill();
+      ctx.restore();
+
+      const pillTxtR = toOutRect(els.t3BadgeText);
+      drawCenteredLine(els.t3BadgeText.textContent, pillTxtR.x, pillTxtR.y + pillTxtR.h * 0.5, `500 ${11.4 * U3}px "Poppins", "Roboto", sans-serif`, '#ffffff');
+
+      // Main Dark Rounded Card
+      const cardR = toOutRect(document.getElementById('jsCard'));
+      ctx.save();
+      drawRoundedRectPath(ctx, cardR.x, cardR.y, cardR.w, cardR.h, 19 * U3);
+      ctx.fillStyle = 'rgba(28, 27, 26, 0.90)';
+      ctx.fill();
+      ctx.restore();
+
+      // Title
+      const titleR = toOutRect(els.t3TitleText);
+      drawCenteredLine(els.t3TitleText.textContent, titleR.x, titleR.y + titleR.h * 0.5, `700 ${20.5 * U3}px "Poppins", "Roboto", sans-serif`, '#ffffff', 0, 'left', -0.2 * U3);
+
+      // Left Multi-line Address
+      const addrR = toOutRect(els.t3AddressText);
+      drawWrappedTextCanvas(ctx, els.t3AddressText.textContent, addrR.x, addrR.y + 1 * U3, Math.max(40, addrR.w + 4 * U3), 11.6 * 1.3 * U3, `500 ${11.6 * U3}px "Poppins", "Roboto", sans-serif`, '#f3f4f6');
+
+      // Center Rounded Map + Pink Pushpin Balloon + Legal
+      const mapR = toOutRect(jsMapWrap);
+      const hiMapW = Math.max(32, Math.round(mapR.w));
+      const hiMapH = Math.max(32, Math.round(mapR.h));
+      const hiMapC = document.createElement('canvas');
+      hiMapC.width = hiMapW;
+      hiMapC.height = hiMapH;
+      renderTheme3MapToContext(hiMapC.getContext('2d'), hiMapW, hiMapH);
+
+      ctx.save();
+      drawRoundedRectPath(ctx, mapR.x, mapR.y, mapR.w, mapR.h, 9 * U3);
+      ctx.clip();
+      ctx.drawImage(hiMapC, mapR.x, mapR.y, mapR.w, mapR.h);
+
+      const legalR = toOutRect(els.t3LegalText);
+      const legalTxt = els.t3LegalText.textContent || '';
+      if (legalTxt) {
+        const lFont = `400 ${9.2 * U3}px "Poppins", "Roboto", sans-serif`;
+        drawCenteredLine(legalTxt, legalR.x, legalR.y + legalR.h * 0.5, lFont, 'rgba(255, 255, 255, 0.8)', 2 * U3);
+        ctx.font = lFont;
+        const lw = ctx.measureText(legalTxt).width;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = Math.max(1, 0.8 * U3);
+        ctx.beginPath();
+        ctx.moveTo(legalR.x, legalR.y + legalR.h * 0.92);
+        ctx.lineTo(legalR.x + lw, legalR.y + legalR.h * 0.92);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Right Column: Date, Time, Lat, Long
+      const dR = toOutRect(els.t3DateText);
+      drawCenteredLine(els.t3DateText.textContent, dR.x, dR.y + dR.h * 0.5, `500 ${13.6 * U3}px "Poppins", "Roboto", sans-serif`, '#ffffff');
+
+      ['t3TimeText', 't3LatText', 't3LongText'].forEach((id) => {
+        const r = toOutRect(els[id]);
+        drawCenteredLine(els[id].textContent, r.x, r.y + r.h * 0.5, `500 ${13.1 * U3}px "Poppins", "Roboto", sans-serif`, '#ffffff');
+      });
+
+      return outCanvas;
+    }
+
+    // =====================================================================
+    // EXPORT TEMA 4 (TIMESTAMP CAMERA CLASSIC + COMPASS ROSE)
+    // =====================================================================
+    if (state.activeTheme === 'theme4') {
+      const U3 = Math.min(outW, outH) / 576;
+
+      // Top-Left Compass Rose
+      const compR = toOutRect(tcCompassBox);
+      const hiCompS = Math.max(40, Math.round(compR.w));
+      const hiCompC = document.createElement('canvas');
+      hiCompC.width = hiCompS;
+      hiCompC.height = hiCompS;
+      renderTheme4CompassToContext(hiCompC.getContext('2d'), hiCompS);
+      ctx.drawImage(hiCompC, compR.x, compR.y, compR.w, compR.h);
+
+      // Bottom-Right Right-Aligned Camera Stack
+      const dtR = toOutRect(els.t4DateTimeText);
+      drawCenteredLine(els.t4DateTimeText.textContent, dtR.x + dtR.w, dtR.y + dtR.h * 0.5, `700 ${18.5 * U3}px "Roboto Mono", monospace`, '#ffbe2e', 4 * U3, 'right');
+
+      ['t4CoordText', 't4TelemetryText', 't4StreetText'].forEach((id) => {
+        const r = toOutRect(els[id]);
+        drawCenteredLine(els[id].textContent, r.x + r.w, r.y + r.h * 0.5, `500 ${15.2 * U3}px "Roboto Condensed", "Roboto", sans-serif`, '#ffffff', 4 * U3, 'right');
+      });
+
+      const cityR = toOutRect(els.t4CityText);
+      drawCenteredLine(els.t4CityText.textContent, cityR.x + cityR.w, cityR.y + cityR.h * 0.5, `700 ${17.5 * U3}px "Roboto Condensed", "Roboto", sans-serif`, '#ffffff', 4 * U3, 'right');
+
+      return outCanvas;
+    }
+
+    // =====================================================================
+    // EXPORT TEMA 5 (GEOCAM MODERN DARK GLASS RADAR)
+    // =====================================================================
+    if (state.activeTheme === 'theme5') {
+      const U3 = Math.min(outW, outH) / 576;
+
+      // Glass Card Background + Border
+      const cardR = toOutRect(document.getElementById('gcCard'));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+      ctx.shadowBlur = 18 * U3;
+      ctx.shadowOffsetY = 5 * U3;
+      drawRoundedRectPath(ctx, cardR.x, cardR.y, cardR.w, cardR.h, 16 * U3);
+      ctx.fillStyle = 'rgba(15, 22, 34, 0.78)';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundedRectPath(ctx, cardR.x, cardR.y, cardR.w, cardR.h, 16 * U3);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = Math.max(1, 1 * U3);
+      ctx.stroke();
+      ctx.restore();
+
+      // Circular Radar Map + Cyan Border
+      const radR = toOutRect(gcRadarWrap);
+      const hiRadS = Math.max(40, Math.round(radR.w));
+      const hiRadC = document.createElement('canvas');
+      hiRadC.width = hiRadS;
+      hiRadC.height = hiRadS;
+      renderTheme5RadarToContext(hiRadC.getContext('2d'), hiRadS);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(radR.x + radR.w / 2, radR.y + radR.h / 2, radR.w / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(hiRadC, radR.x, radR.y, radR.w, radR.h);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(radR.x + radR.w / 2, radR.y + radR.h / 2, radR.w / 2 - 1 * U3, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2 * U3;
+      ctx.stroke();
+      ctx.restore();
+
+      // Vertical Cyan-Emerald Accent Bar
+      const accR = toOutRect(document.getElementById('gcAccentBar'));
+      const accG = ctx.createLinearGradient(0, accR.y, 0, accR.y + accR.h);
+      accG.addColorStop(0, '#38bdf8');
+      accG.addColorStop(1, '#10b981');
+      ctx.save();
+      drawRoundedRectPath(ctx, accR.x, accR.y, accR.w, accR.h, accR.w / 2);
+      ctx.fillStyle = accG;
+      ctx.fill();
+      ctx.restore();
+
+      // Time Pill
+      const tpR = toOutRect(els.t5TimePill);
+      ctx.save();
+      drawRoundedRectPath(ctx, tpR.x, tpR.y, tpR.w, tpR.h, 5 * U3);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = Math.max(1, 0.9 * U3);
+      ctx.stroke();
+      ctx.restore();
+      drawCenteredLine(els.t5TimePill.textContent, tpR.x + tpR.w / 2, tpR.y + tpR.h * 0.5, `700 ${11.8 * U3}px "Roboto Mono", monospace`, '#7dd3fc', 0, 'center');
+
+      // Date, City, Street
+      const dR = toOutRect(els.t5DateText);
+      drawCenteredLine(els.t5DateText.textContent, dR.x, dR.y + dR.h * 0.5, `500 ${11.6 * U3}px "Poppins", "Roboto", sans-serif`, '#cbd5e1');
+
+      const cR = toOutRect(els.t5CityText);
+      drawCenteredLine(els.t5CityText.textContent, cR.x, cR.y + cR.h * 0.5, `700 ${17.5 * U3}px "Poppins", "Roboto", sans-serif`, '#ffffff');
+
+      const sR = toOutRect(els.t5StreetText);
+      drawCenteredLine(els.t5StreetText.textContent, sR.x, sR.y + sR.h * 0.5, `400 ${12.2 * U3}px "Roboto", sans-serif`, '#e2e8f0');
+
+      // 3 Telemetry Chips
+      ['t5CoordChip', 't5AltChip', 't5WeatherChip'].forEach((id) => {
+        const chR = toOutRect(els[id]);
+        ctx.save();
+        drawRoundedRectPath(ctx, chR.x, chR.y, chR.w, chR.h, 5 * U3);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.fill();
+        ctx.restore();
+        drawCenteredLine(els[id].textContent, chR.x + chR.w / 2, chR.y + chR.h * 0.5, `500 ${11.4 * U3}px "Roboto Condensed", "Roboto", sans-serif`, '#f1f5f9', 0, 'center');
+      });
 
       return outCanvas;
     }
@@ -2776,7 +3225,7 @@
   // INITIALIZATION
   // =========================================================================
   syncCompressionUi();
-  renderAllTheme2StaticIcons();
+  renderAllStaticIcons();
 
   photoImg.onload = () => {
     updateMarkerScale();

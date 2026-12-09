@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo Marker — Live WYSIWYG Timestamp &amp; Geotag</title>
+  <title>Photo Marker — 5 Tema Live WYSIWYG Timestamp &amp; Geotag</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Poppins:wght@400;500;600;700&family=Roboto+Condensed:wght@400;500;700&family=Roboto+Mono:wght@500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -59,7 +59,6 @@
 
   <!-- ================= MAIN APP (Hidden while locked) ================= -->
   <div class="app-shell" id="appShell" hidden>
-    <!-- Top App Toolbar -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
@@ -70,19 +69,18 @@
         </div>
         <div>
           <h1 class="brand-title">Photo Marker</h1>
-          <p class="brand-sub">HEIC/JPG/PNG • Live WYSIWYG</p>
+          <p class="brand-sub">5 Tema • HEIC/JPG/PNG • Live WYSIWYG</p>
         </div>
       </div>
 
       <div class="toolbar-actions">
-        <!-- Theme Switcher (Tema 1 vs Tema 2) -->
+        <!-- 5-Theme Switcher -->
         <div class="theme-switcher" role="group" aria-label="Pilih Tema Marker">
-          <button type="button" class="theme-tab active" data-theme="theme1" title="Tema 1: Gaya Timemark">
-            Tema 1
-          </button>
-          <button type="button" class="theme-tab" data-theme="theme2" title="Tema 2: Gaya GPS Map Camera">
-            Tema 2
-          </button>
+          <button type="button" class="theme-tab active" data-theme="theme1" title="Tema 1: Timemark">Tema 1</button>
+          <button type="button" class="theme-tab" data-theme="theme2" title="Tema 2: GPS Map Camera">Tema 2</button>
+          <button type="button" class="theme-tab" data-theme="theme3" title="Tema 3: Journey Stamp">Tema 3</button>
+          <button type="button" class="theme-tab" data-theme="theme4" title="Tema 4: Timestamp Classic + Kompas">Tema 4</button>
+          <button type="button" class="theme-tab" data-theme="theme5" title="Tema 5: GeoCam Modern Radar">Tema 5</button>
         </div>
 
         <!-- Upload Foto -->
@@ -92,12 +90,12 @@
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          <span>Upload Foto</span>
+          <span>Upload</span>
         </label>
         <input type="file" id="photoInput" accept="image/*,.heic,.heif,image/heic,image/heif" hidden />
 
         <!-- Rotate Photo 90 deg -->
-        <button type="button" class="btn btn-ghost btn-icon-only" id="btnRotatePhoto" title="Putar foto 90° (otomatis menyesuaikan tata letak Portrait / Landscape)">
+        <button type="button" class="btn btn-ghost btn-icon-only" id="btnRotatePhoto" title="Putar foto 90° (otomatis menyesuaikan Portrait / Landscape)">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="23 4 23 10 17 10" />
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
@@ -110,7 +108,7 @@
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
-          <span>Waktu Sekarang</span>
+          <span>Sekarang</span>
         </button>
 
         <!-- Custom Waktu Popover -->
@@ -122,7 +120,7 @@
               <line x1="8" y1="2" x2="8" y2="6" />
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>
-            <span>Custom Waktu</span>
+            <span>Waktu</span>
           </button>
 
           <div class="popover-panel time-popover" id="timePopover" hidden>
@@ -143,12 +141,12 @@
             <div class="popover-group">
               <label class="popover-label" for="dayLangSelect">Format Bahasa Hari &amp; Bulan</label>
               <select id="dayLangSelect" class="input-dark">
-                <option value="en" selected>Inggris (Fri / Wednesday)</option>
-                <option value="id">Indonesia Singkat (Jum / Rab)</option>
-                <option value="id-full">Indonesia Lengkap (Jumat / Rabu)</option>
+                <option value="en" selected>Inggris (Fri / Wednesday / Dec)</option>
+                <option value="id">Indonesia Singkat (Jum / Rab / Des)</option>
+                <option value="id-full">Indonesia Lengkap (Jumat / Rabu / Des)</option>
               </select>
             </div>
-            <small class="popover-hint">Otomatis memperbarui format jam &amp; tanggal pada Tema 1 maupun Tema 2.</small>
+            <small class="popover-hint">Otomatis memperbarui format jam &amp; tanggal pada ke-5 tema.</small>
           </div>
         </div>
 
@@ -193,7 +191,7 @@
                 <button type="button" class="btn btn-sm" id="btnSearchPlace">Cari</button>
               </div>
               <div class="search-results" id="searchResults" hidden></div>
-              <small class="popover-hint">Otomatis memperbarui <strong>Gambar Peta</strong>, <strong>Alamat</strong>, <strong>Koordinat</strong>, <strong>Altitude</strong>, serta <strong>Cuaca &amp; Angin (Tema 2)</strong>.</small>
+              <small class="popover-hint">Otomatis memperbarui <strong>Gambar Peta</strong>, <strong>Alamat</strong>, <strong>Koordinat</strong>, <strong>Altitude</strong>, &amp; <strong>Cuaca</strong> di semua tema.</small>
             </div>
 
             <div class="popover-group">
@@ -207,7 +205,7 @@
               <div class="segmented segmented-4">
                 <button type="button" class="seg-btn active" data-map-mode="apple-osm" title="Peta jalan OpenStreetMap warna Apple Maps">Apple API</button>
                 <button type="button" class="seg-btn" data-map-mode="osm" title="Peta jalan OpenStreetMap standar">OSM API</button>
-                <button type="button" class="seg-btn" data-map-mode="satellite" title="Citra satelit Esri World Imagery (Default Tema 2)">Satelit</button>
+                <button type="button" class="seg-btn" data-map-mode="satellite" title="Citra satelit Esri World Imagery">Satelit</button>
                 <button type="button" class="seg-btn" data-map-mode="custom" title="Upload gambar peta sendiri">Upload</button>
               </div>
             </div>
@@ -241,11 +239,11 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-ghost" id="btnRandomCode" title="Acak Photo Code (Tema 1) / Medan Magnet (Tema 2)">
+        <button type="button" class="btn btn-ghost" id="btnRandomCode" title="Acak kode unik / sensor">
           <span>Acak</span>
         </button>
 
-        <button type="button" class="btn btn-ghost" id="btnReset" title="Kembalikan teks tema aktif ke contoh awal">
+        <button type="button" class="btn btn-ghost" id="btnReset" title="Kembalikan semua teks ke contoh awal">
           <span>Reset</span>
         </button>
 
@@ -366,7 +364,7 @@
       <div class="drop-banner" id="dropBanner">
         <div class="drop-banner-content">
           <span class="badge-live" id="activeThemeBadge">TEMA 1: TIMEMARK</span>
-          <span>Pilih <strong>Tema 1</strong> atau <strong>Tema 2</strong> di atas, upload foto (<strong>.HEIC</strong>/JPG/PNG) Portrait maupun Landscape, &amp; klik teks mana saja di foto untuk mengedit langsung!</span>
+          <span>Pilih <strong>Tema 1 – 5</strong> di atas, upload foto (<strong>.HEIC</strong>/JPG/PNG) Portrait atau Landscape, &amp; klik teks mana saja di atas foto untuk edit Live WYSIWYG!</span>
         </div>
         <label class="drop-banner-btn" for="photoInput">Pilih Foto</label>
       </div>
@@ -383,10 +381,9 @@
           </div>
 
           <!-- ========================================================== -->
-          <!-- TEMA 1: TIMEMARK OVERLAY                                   -->
+          <!-- TEMA 1: TIMEMARK                                           -->
           <!-- ========================================================== -->
           <div class="theme-layer theme1-layer" id="theme1Layer">
-            <!-- 1. TOP-LEFT MINI MAP WIDGET -->
             <div class="tm-map-box" id="tmMapBox" title="Klik untuk ganti lokasi / atur peta">
               <canvas id="miniMapCanvas" width="302" height="302"></canvas>
               <div class="tm-map-loading" id="mapLoadingBadge" hidden>Memuat peta...</div>
@@ -398,7 +395,6 @@
               </div>
             </div>
 
-            <!-- 2. BOTTOM-LEFT TIMESTAMP, LOCATION, COORDINATE CARD & PHOTO CODE -->
             <div class="tm-bottom-left" id="tmBottomLeft">
               <div class="tm-time-row">
                 <div id="timeText" class="tm-time editable-text" contenteditable="true" spellcheck="false">13:44</div>
@@ -428,7 +424,6 @@
               </div>
             </div>
 
-            <!-- 3. RIGHT-EDGE VERTICAL VERIFIED WATERMARK -->
             <div class="tm-right-vertical" id="tmRightVertical">
               <div class="tm-right-vertical-inner" id="tmRightVerticalInner">
                 <svg class="tm-shield-icon tm-shield-vertical" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -439,7 +434,6 @@
               </div>
             </div>
 
-            <!-- 4. BOTTOM-RIGHT "Photo by Timemark" -->
             <div class="tm-bottom-right" id="tmBottomRight">
               <div id="photoByText" class="tm-photo-by editable-text" contenteditable="true" spellcheck="false">Photo by</div>
               <div class="tm-brand-word">
@@ -449,11 +443,10 @@
           </div>
 
           <!-- ========================================================== -->
-          <!-- TEMA 2: GPS MAP CAMERA OVERLAY (Adaptive Portrait/Landscape)-->
+          <!-- TEMA 2: GPS MAP CAMERA                                     -->
           <!-- ========================================================== -->
           <div class="theme-layer theme2-layer" id="theme2Layer" hidden>
             <div class="gmc-container" id="gmcContainer">
-              <!-- Top-Right Floating Badge: [Icon] GPS MAP / CAMERA -->
               <div class="gmc-badge" id="gmcBadge">
                 <canvas id="gmcBadgeIconCanvas" class="gmc-badge-icon" width="64" height="64"></canvas>
                 <div class="gmc-badge-texts">
@@ -462,64 +455,138 @@
                 </div>
               </div>
 
-              <!-- Main Dark Translucent Card -->
               <div class="gmc-card" id="gmcCard">
-                <!-- Left Satellite Map + Red Camera-Lens Pin + Legal -->
                 <div class="gmc-map-wrap" id="gmcMapWrap" title="Klik untuk ganti lokasi / atur peta">
                   <canvas id="gmcMapCanvas" width="374" height="438"></canvas>
                   <span id="t2LegalText" class="gmc-legal editable-text" contenteditable="true" spellcheck="false">Legal</span>
                 </div>
 
-                <!-- Right Information Block -->
                 <div class="gmc-info" id="gmcInfo">
-                  <!-- Inner Darker Rounded Box: Gold Title + Full Street Address -->
                   <div class="gmc-header-box" id="gmcHeaderBox">
                     <div id="t2TitleText" class="gmc-title editable-text" contenteditable="true" spellcheck="false">Yogyakarta, Yogyakarta, Indonesia</div>
                     <div id="t2AddressText" class="gmc-address editable-text" contenteditable="true" spellcheck="false">Jalan Kyai Mojo, Jetis, Yogyakarta, Yogyakarta, Indonesia, 55231</div>
                   </div>
 
-                  <!-- Lat / Long & Date / 12h Time -->
                   <div id="t2LatLongText" class="gmc-meta-line editable-text" contenteditable="true" spellcheck="false">Lat -7.782893° Long 110.359430°</div>
                   <div id="t2DateTimeText" class="gmc-meta-line editable-text" contenteditable="true" spellcheck="false">09/12/2026 Wednesday, 12:39 PM</div>
 
-                  <!-- 3x2 Weather & Sensor Grid -->
                   <div class="gmc-sensors-grid" id="gmcSensorsGrid">
-                    <!-- Row 1, Col 1: Wind -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="wind" width="48" height="48"></canvas>
                       <span id="t2WindText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">10 km/h</span>
                     </div>
-                    <!-- Row 1, Col 2: Humidity -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="humidity" width="48" height="48"></canvas>
                       <span id="t2HumidityText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">69%</span>
                     </div>
-                    <!-- Row 1, Col 3: Magnetic Field -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="magnet" width="48" height="48"></canvas>
                       <span id="t2MagnetText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">517.56 uT</span>
                     </div>
-                    <!-- Row 2, Col 1: Temperature -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="temp" width="48" height="48"></canvas>
                       <span id="t2TempText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">32 °C</span>
                     </div>
-                    <!-- Row 2, Col 2: Compass -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="compass" width="48" height="48"></canvas>
                       <span id="t2CompassText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">272° W</span>
                     </div>
-                    <!-- Row 2, Col 3: Altitude -->
                     <div class="gmc-sensor-cell">
                       <canvas class="gmc-sensor-icon" data-sensor-icon="altitude" width="48" height="48"></canvas>
                       <span id="t2AltitudeText" class="gmc-sensor-val editable-text" contenteditable="true" spellcheck="false">0.00 m</span>
                     </div>
                   </div>
 
-                  <!-- Bottom-Right Tag -->
                   <div class="gmc-tag-row">
                     <span id="t2TagText" class="gmc-tag editable-text" contenteditable="true" spellcheck="false">Tag: GPS Map Camera</span>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- TEMA 3: JOURNEY STAMP (Plek Ketiplek Contoh 3)             -->
+          <!-- ========================================================== -->
+          <div class="theme-layer theme3-layer" id="theme3Layer" hidden>
+            <div class="js-container" id="jsContainer">
+              <!-- Top-Right App Icon + "Journey Stamp" Pill -->
+              <div class="js-top-badge" id="jsTopBadge">
+                <canvas id="jsAppIconCanvas" class="js-app-icon" width="56" height="56"></canvas>
+                <div class="js-pill" id="jsPill">
+                  <span id="t3BadgeText" class="js-pill-text editable-text" contenteditable="true" spellcheck="false">Journey Stamp</span>
+                </div>
+              </div>
+
+              <!-- Dark Rounded Matte Card -->
+              <div class="js-card" id="jsCard">
+                <!-- Left + Center Section -->
+                <div class="js-left-section">
+                  <div id="t3TitleText" class="js-title editable-text" contenteditable="true" spellcheck="false">Yogyakarta, Indonesia</div>
+                  <div class="js-lower-row">
+                    <div id="t3AddressText" class="js-address editable-text" contenteditable="true" spellcheck="false">Jalan Kyai Mojo No. 3, Yogyakarta, Jetis, Yogyakarta, In...</div>
+                    <div class="js-map-wrap" id="jsMapWrap" title="Klik untuk ganti lokasi / atur peta">
+                      <canvas id="jsMapCanvas" width="280" height="172"></canvas>
+                      <span id="t3LegalText" class="js-legal editable-text" contenteditable="true" spellcheck="false">Legal</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: Date, Time, Lat, Long -->
+                <div class="js-right-col">
+                  <div id="t3DateText" class="js-meta-date editable-text" contenteditable="true" spellcheck="false">Dec 9, 2026</div>
+                  <div id="t3TimeText" class="js-meta-line editable-text" contenteditable="true" spellcheck="false">12:42 PM</div>
+                  <div id="t3LatText" class="js-meta-line editable-text" contenteditable="true" spellcheck="false">Lat : 7.7829° S</div>
+                  <div id="t3LongText" class="js-meta-line editable-text" contenteditable="true" spellcheck="false">Long : 110.3594° E</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- TEMA 4: TIMESTAMP CAMERA CLASSIC + COMPASS ROSE            -->
+          <!-- ========================================================== -->
+          <div class="theme-layer theme4-layer" id="theme4Layer" hidden>
+            <!-- Top-Left Circular Camera Compass Rose -->
+            <div class="tc-compass-box" id="tcCompassBox" title="Klik untuk atur arah kompas / lokasi">
+              <canvas id="tcCompassCanvas" width="160" height="160"></canvas>
+            </div>
+
+            <!-- Bottom-Right Crisp Floating Camera Geotag Stack -->
+            <div class="tc-bottom-right" id="tcBottomRight">
+              <div id="t4DateTimeText" class="tc-datetime editable-text" contenteditable="true" spellcheck="false">09 Dec 2026  12:42:18</div>
+              <div id="t4CoordText" class="tc-line editable-text" contenteditable="true" spellcheck="false">7.782893°S  110.359430°E</div>
+              <div id="t4TelemetryText" class="tc-line editable-text" contenteditable="true" spellcheck="false">Alt: 114.0m • 272° W • 32°C</div>
+              <div id="t4StreetText" class="tc-line editable-text" contenteditable="true" spellcheck="false">Jalan Kyai Mojo No. 3, Jetis</div>
+              <div id="t4CityText" class="tc-city editable-text" contenteditable="true" spellcheck="false">Yogyakarta, Indonesia</div>
+            </div>
+          </div>
+
+          <!-- ========================================================== -->
+          <!-- TEMA 5: GEOCAM MODERN DARK GLASS RADAR                     -->
+          <!-- ========================================================== -->
+          <div class="theme-layer theme5-layer" id="theme5Layer" hidden>
+            <div class="gc-card" id="gcCard">
+              <!-- Circular Radar Map -->
+              <div class="gc-radar-wrap" id="gcRadarWrap" title="Klik untuk ganti lokasi / atur peta">
+                <canvas id="gcRadarCanvas" width="180" height="180"></canvas>
+              </div>
+
+              <!-- Vertical Cyan-Emerald Accent Bar -->
+              <div class="gc-accent-bar" id="gcAccentBar" aria-hidden="true"></div>
+
+              <!-- Right Modern Typography & Telemetry Pills -->
+              <div class="gc-body">
+                <div class="gc-top-row">
+                  <span id="t5TimePill" class="gc-time-pill editable-text" contenteditable="true" spellcheck="false">12:42</span>
+                  <span id="t5DateText" class="gc-date editable-text" contenteditable="true" spellcheck="false">Wednesday, 09 Dec 2026</span>
+                </div>
+                <div id="t5CityText" class="gc-city editable-text" contenteditable="true" spellcheck="false">Yogyakarta, Indonesia</div>
+                <div id="t5StreetText" class="gc-street editable-text" contenteditable="true" spellcheck="false">Jalan Kyai Mojo, Jetis, Yogyakarta</div>
+                <div class="gc-chips-row">
+                  <span id="t5CoordChip" class="gc-chip editable-text" contenteditable="true" spellcheck="false">-7.78289, 110.35943</span>
+                  <span id="t5AltChip" class="gc-chip editable-text" contenteditable="true" spellcheck="false">Alt 114.0m</span>
+                  <span id="t5WeatherChip" class="gc-chip editable-text" contenteditable="true" spellcheck="false">32°C • 10 km/h</span>
                 </div>
               </div>
             </div>

@@ -1,15 +1,19 @@
-# Photo Marker — Multi-Theme Live WYSIWYG Timestamp & Geotag
+# Photo Marker — 5-Theme Live WYSIWYG Timestamp & Geotag
 
-Aplikasi web untuk memasang marker *timestamp*, *geotag*, peta, dan sensor cuaca secara otomatis pada foto, dilengkapi pengaman **PIN Akses (SHA-256)** serta editor teks **Live WYSIWYG** langsung di atas foto.
+Aplikasi web untuk memasang marker *timestamp*, *geotag*, peta, kompas, dan sensor cuaca secara otomatis pada foto, dilengkapi pengaman **PIN Akses (SHA-256)** serta editor teks **Live WYSIWYG** langsung di atas foto.
 
 **Demo Live (GitHub Pages):** https://ai256sha-lgtm.github.io/photomarker/
 
-## Fitur Utama
-- **Pengaman PIN Akses (SHA-256)**: Layar kunci PIN sebelum masuk aplikasi (kode PIN dienkripsi hash SHA-256 + *salt*).
-- **2 Pilihan Tema Marker (Otomatis Menyesuaikan Foto Portrait & Landscape)**:
-  - **Tema 1 (Gaya Timemark)**: Mini-map Apple Maps + sorot kompas hijau, jam besar condensed, garis emas, kartu koordinat & *altitude* transparan, *Photo Code*, serta watermark vertikal.
-  - **Tema 2 (Gaya GPS Map Camera)**: Peta satelit dengan pin lensa kamera merah, lencana `GPS MAP CAMERA`, judul kota emas, alamat lengkap, koordinat `Lat/Long`, tanggal & waktu 12-jam, serta 6 indikator cuaca & sensor berwarna (kecepatan angin, kelembapan, medan magnet `uT`, suhu `°C`, arah kompas, dan ketinggian).
-- **Support `.HEIC` / `.HEIF` (iPhone), JPG, PNG, & WebP**: Dilengkapi konverter HEIC otomatis di browser serta tombol **Putar Foto 90°**.
-- **Edit Live WYSIWYG di Semua Elemen Teks**: Klik langsung teks mana saja di atas foto untuk mengedit secara *real-time*.
-- **Update Peta, Alamat, Altitude & Cuaca Otomatis via API Gratis**: Terintegrasi dengan OpenStreetMap, Esri World Imagery, Nominatim Geocoding, dan Open-Meteo Weather & Elevation API.
-- **Kompresi & Pengaturan Ukuran Output**: Ekspor ke **JPG**, **WebP**, atau **PNG** lengkap dengan *preset* hemat, batas resolusi, atau **batas maksimal ukuran file (KB)** otomatis.
+## 5 Pilihan Tema Marker (Otomatis Menyesuaikan Portrait & Landscape)
+1. **Tema 1 — Timemark**: Mini-map Apple Maps + sorot kompas hijau, jam besar condensed, garis emas, kartu koordinat & *altitude* transparan, *Photo Code*, serta watermark vertikal.
+2. **Tema 2 — GPS Map Camera**: Peta satelit dengan pin lensa kamera merah, lencana `GPS MAP CAMERA`, judul kota emas, alamat lengkap, `Lat/Long`, waktu 12-jam, serta 6 ikon cuaca & sensor berwarna.
+3. **Tema 3 — Journey Stamp**: Kartu gelap membulat dengan lencana `Journey Stamp`, peta satelit tengah ber-pin balon merah muda, alamat multi-baris di kiri, serta tanggal, jam, `Lat`, dan `Long` di kanan.
+4. **Tema 4 — Timestamp Classic**: Teks timestamp kamera klasik tanpa kotak di kanan bawah (jam digital *amber* + koordinat + *altitude* + kompas + alamat) dilengkapi dial **Kompas Bulat** di kiri atas.
+5. **Tema 5 — GeoCam Modern**: Kartu *dark glass* modern di kiri bawah dengan **Peta Radar Bulat** beraksen *cyan-emerald*, lencana jam digital, alamat, serta *chip* koordinat, *altitude*, dan cuaca.
+
+## Fitur Lainnya
+- **Pengaman PIN Akses (SHA-256)** + tombol kunci ulang.
+- **Support `.HEIC` / `.HEIF` (iPhone), JPG, PNG, & WebP** + tombol **Putar Foto 90°**.
+- **Edit Live WYSIWYG** langsung pada seluruh teks di atas foto.
+- **Update Peta, Alamat, Altitude & Cuaca Otomatis via API Gratis** (OpenStreetMap, Esri Satellite, Nominatim, Open-Meteo).
+- **Kompresi & Pengaturan Ukuran Output** (JPG / WebP / PNG, preset kualitas, batas resolusi, serta batas maksimal ukuran file **KB** otomatis).
