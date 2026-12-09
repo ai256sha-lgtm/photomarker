@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Marker — Live WYSIWYG Timestamp &amp; Geotag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top App Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">Photo Marker</h1>
+        <p class="brand-sub">Mendukung JPG, PNG, WebP, &amp; iPhone HEIC • Live WYSIWYG</p>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <!-- Upload Foto (JPG, PNG, WebP, HEIC, HEIF) -->
+      <label class="btn btn-upload" for="photoInput" title="Upload foto JPG, PNG, WebP, atau HEIC/HEIF dari iPhone">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Upload Foto / HEIC</span>
+      </label>
+      <input type="file" id="photoInput" accept="image/*,.heic,.heif,image/heic,image/heif" hidden />
+
+      <!-- Waktu Sekarang -->
+      <button type="button" class="btn btn-ghost" id="btnNow" title="Isi otomatis dengan jam &amp; tanggal saat ini">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <span>Waktu Sekarang</span>
+      </button>
+
+      <!-- Custom Waktu Popover -->
+      <div class="popover-wrap">
+        <button type="button" class="btn btn-ghost" id="btnCustomTime" title="Pilih tanggal &amp; jam secara bebas">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Custom Waktu</span>
+        </button>
+
+        <div class="popover-panel time-popover" id="timePopover" hidden>
+          <div class="popover-header">
+            <span>Atur Custom Tanggal &amp; Waktu</span>
+            <button type="button" class="popover-close" data-close="timePopover" aria-label="Tutup">&times;</button>
+          </div>
+          <div class="popover-grid-2">
+            <div class="popover-group">
+              <label class="popover-label" for="customDateInput">Tanggal</label>
+              <input type="date" id="customDateInput" class="input-dark" value="2026-09-25" />
+            </div>
+            <div class="popover-group">
+              <label class="popover-label" for="customTimeInput">Jam (24 Jam)</label>
+              <input type="time" id="customTimeInput" class="input-dark" value="13:44" />
+            </div>
+          </div>
+          <div class="popover-group">
+            <label class="popover-label" for="dayLangSelect">Format Bahasa Hari &amp; Bulan</label>
+            <select id="dayLangSelect" class="input-dark">
+              <option value="en" selected>Inggris — 25 Sep 2026 / Fri (Sesuai Contoh)</option>
+              <option value="id">Indonesia — 25 Sep 2026 / Jum</option>
+              <option value="id-full">Indonesia Lengkap — 25 Sep 2026 / Jumat</option>
+            </select>
+          </div>
+          <small class="popover-hint">Perubahan langsung diterapkan ke foto. Anda juga tetap bisa klik teks jam/tanggal di foto secara manual.</small>
+        </div>
+      </div>
+
+      <!-- Lokasi GPS Live -->
+      <button type="button" class="btn btn-gps" id="btnLiveGps" title="Ambil titik GPS perangkat saat ini + update peta, alamat, koordinat &amp; altitude otomatis">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" />
+          <line x1="12" y1="2" x2="12" y2="5" />
+          <line x1="12" y1="19" x2="12" y2="22" />
+          <line x1="2" y1="12" x2="5" y2="12" />
+          <line x1="19" y1="12" x2="22" y2="12" />
+        </svg>
+        <span id="btnLiveGpsLabel">GPS Saya</span>
+      </button>
+
+      <!-- Cari Lokasi & Atur Peta API Popover -->
+      <div class="popover-wrap">
+        <button type="button" class="btn btn-ghost" id="btnMapSettings" title="Cari alamat/tempat via API, ubah gaya peta, zoom, atau arah kompas">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+            <line x1="8" y1="2" x2="8" y2="18" />
+            <line x1="16" y1="6" x2="16" y2="22" />
+          </svg>
+          <span>Lokasi &amp; Peta</span>
+        </button>
+
+        <div class="popover-panel map-popover" id="mapPopover" hidden>
+          <div class="popover-header">
+            <span>Lokasi &amp; Peta (API Otomatis)</span>
+            <button type="button" class="popover-close" data-close="mapPopover" aria-label="Tutup">&times;</button>
+          </div>
+
+          <div class="popover-group">
+            <label class="popover-label" for="placeSearchInput">Cari Nama Jalan / Tempat / Kota / Koordinat</label>
+            <div class="search-row">
+              <input
+                type="text"
+                id="placeSearchInput"
+                class="input-dark"
+                placeholder="Cth: Malioboro Yogyakarta / Monas"
+              />
+              <button type="button" class="btn btn-sm" id="btnSearchPlace">Cari</button>
+            </div>
+            <div class="search-results" id="searchResults" hidden></div>
+            <small class="popover-hint">Otomatis memperbarui <strong>Gambar Peta</strong>, <strong>Alamat</strong>, <strong>Coordinate</strong>, &amp; <strong>Altitude</strong> via OpenStreetMap &amp; Open-Meteo API.</small>
+          </div>
+
+          <div class="popover-group">
+            <button type="button" class="btn btn-ghost btn-xs btn-full" id="btnSyncFromCoord">
+              Update Peta &amp; Alamat dari Teks Coordinate Saat Ini
+            </button>
+          </div>
+
+          <div class="popover-group">
+            <label class="popover-label">Gaya Gambar Peta</label>
+            <div class="segmented segmented-4">
+              <button type="button" class="seg-btn active" data-map-mode="apple-osm" title="Peta jalan asli OpenStreetMap dengan warna Apple Maps">Apple API</button>
+              <button type="button" class="seg-btn" data-map-mode="osm" title="Peta jalan OpenStreetMap warna standar">OSM API</button>
+              <button type="button" class="seg-btn" data-map-mode="satellite" title="Citra satelit Esri World Imagery">Satelit</button>
+              <button type="button" class="seg-btn" data-map-mode="custom" title="Upload gambar peta sendiri">Upload</button>
+            </div>
+          </div>
+
+          <div class="popover-group" id="customMapControls" hidden>
+            <label class="btn btn-sm btn-full" for="customMapInput">Pilih File Gambar Peta...</label>
+            <input type="file" id="customMapInput" accept="image/*,.heic,.heif" hidden />
+          </div>
+
+          <div class="popover-grid-2">
+            <div class="popover-group">
+              <label class="popover-label" for="mapZoomInput">
+                Zoom Peta: <strong id="mapZoomVal">16</strong>
+              </label>
+              <input type="range" id="mapZoomInput" min="13" max="18" value="16" />
+            </div>
+            <div class="popover-group">
+              <label class="popover-label" for="coneAngleInput">
+                Kompas: <strong id="coneAngleVal">212°</strong>
+              </label>
+              <input type="range" id="coneAngleInput" min="0" max="359" value="212" />
+            </div>
+          </div>
+
+          <div class="popover-group">
+            <label class="popover-check">
+              <input type="checkbox" id="syncCodeToggle" checked />
+              <span>Sinkronkan Photo Code kiri &amp; kanan</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acak Kode & Reset -->
+      <button type="button" class="btn btn-ghost" id="btnRandomCode" title="Buat kode unik Photo Code baru">
+        <span>Acak Kode</span>
+      </button>
+
+      <button type="button" class="btn btn-ghost" id="btnReset" title="Kembalikan teks &amp; peta ke contoh template awal">
+        <span>Reset</span>
+      </button>
+
+      <div class="divider-v"></div>
+
+      <!-- Output Compression & Format Popover -->
+      <div class="popover-wrap">
+        <button type="button" class="btn btn-ghost btn-compress" id="btnCompressSettings" title="Atur kompresi ukuran file, kualitas, resolusi &amp; format output">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span id="compressSummaryBadge">JPG • 85%</span>
+        </button>
+
+        <div class="popover-panel compress-popover" id="compressPopover" hidden>
+          <div class="popover-header">
+            <span>Kompresi &amp; Ukuran Output</span>
+            <button type="button" class="popover-close" data-close="compressPopover" aria-label="Tutup">&times;</button>
+          </div>
+
+          <!-- Preset Cepat -->
+          <div class="popover-group">
+            <label class="popover-label">Preset Kompresi Cepat</label>
+            <div class="segmented segmented-4">
+              <button type="button" class="preset-btn" data-preset="hd" title="Resolusi asli, kualitas tinggi 92%">Asli HD</button>
+              <button type="button" class="preset-btn active" data-preset="balanced" title="Maks 1920px, kualitas 85% — tajam &amp; hemat">Hemat</button>
+              <button type="button" class="preset-btn" data-preset="small" title="Maks 1280px, kualitas 72% — cocok untuk WA/Laporan">Ringan</button>
+              <button type="button" class="preset-btn" data-preset="targetkb" title="Otomatis tekan ukuran file di bawah batas KB">Maks KB</button>
+            </div>
+          </div>
+
+          <!-- Format File -->
+          <div class="popover-group">
+            <label class="popover-label">Format Output</label>
+            <div class="segmented">
+              <button type="button" class="fmt-btn active" data-format="jpeg">JPG (Kompres)</button>
+              <button type="button" class="fmt-btn" data-format="webp">WebP (Super Kecil)</button>
+              <button type="button" class="fmt-btn" data-format="png">PNG (Lossless)</button>
+            </div>
+          </div>
+
+          <!-- Kualitas Slider (hidden when PNG) -->
+          <div class="popover-group" id="qualityGroup">
+            <label class="popover-label" for="qualityInput">
+              Kualitas Kompresi: <strong id="qualityVal">85%</strong>
+            </label>
+            <input type="range" id="qualityInput" min="15" max="100" value="85" />
+          </div>
+
+          <!-- Resolusi Maksimal -->
+          <div class="popover-group">
+            <label class="popover-label" for="maxResSelect">Resolusi Output (Sisi Terpanjang)</label>
+            <select id="maxResSelect" class="input-dark">
+              <option value="0">Resolusi Asli Foto (100%)</option>
+              <option value="2560">Maks 2560 px (2K QHD)</option>
+              <option value="1920" selected>Maks 1920 px (Full HD — Rekomendasi)</option>
+              <option value="1600">Maks 1600 px</option>
+              <option value="1280">Maks 1280 px (HD Laporan)</option>
+              <option value="1024">Maks 1024 px (Kecil)</option>
+            </select>
+          </div>
+
+          <!-- Target Maksimal Ukuran File (KB) -->
+          <div class="popover-group" id="targetKbGroup">
+            <label class="popover-check">
+              <input type="checkbox" id="enableTargetKb" />
+              <span>Batasi ukuran file maksimal (KB):</span>
+            </label>
+            <div class="target-kb-row" id="targetKbRow" hidden>
+              <input type="number" id="targetKbInput" class="input-dark" min="30" max="10000" step="10" value="250" />
+              <span class="kb-unit">KB</span>
+              <div class="kb-quick-pills">
+                <button type="button" class="kb-pill" data-kb="150">150KB</button>
+                <button type="button" class="kb-pill" data-kb="250">250KB</button>
+                <button type="button" class="kb-pill" data-kb="500">500KB</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live File Size Estimate -->
+          <div class="estimate-box" id="estimateBox">
+            <div class="estimate-row">
+              <span>Dimensi Output:</span>
+              <strong id="estDimensions">—</strong>
+            </div>
+            <div class="estimate-row">
+              <span>Estimasi Ukuran File:</span>
+              <strong id="estFileSize" class="est-highlight">Menghitung...</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Download Button -->
+      <button type="button" class="btn btn-download" id="btnDownloadMain">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span id="btnDownloadLabel">Download</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace" id="workspace">
+    <!-- Quick Drop Strip -->
+    <div class="drop-banner" id="dropBanner">
+      <div class="drop-banner-content">
+        <span class="badge-live">SUPPORT .HEIC</span>
+        <span>Upload/drop foto (<strong>.HEIC iPhone</strong>, JPG, PNG, WebP), klik teks di foto untuk edit Live WYSIWYG, &amp; atur kompresi ukuran KB di tombol kanan atas!</span>
+      </div>
+      <label class="drop-banner-btn" for="photoInput">Pilih Foto</label>
+    </div>
+
+    <!-- Photo + Live WYSIWYG Marker Stage -->
+    <div class="stage-viewport" id="stageViewport">
+      <div class="photo-stage" id="photoStage">
+        <img id="photoImg" class="photo-img" alt="Foto dengan marker" draggable="false" />
+
+        <!-- Converting HEIC Loading Overlay -->
+        <div class="stage-loading" id="stageLoading" hidden>
+          <div class="spinner"></div>
+          <span id="stageLoadingText">Mengonversi foto HEIC...</span>
+        </div>
+
+        <!-- 1. TOP-LEFT MINI MAP WIDGET -->
+        <div class="tm-map-box" id="tmMapBox" title="Klik untuk ganti lokasi / atur peta">
+          <canvas id="miniMapCanvas" width="302" height="302"></canvas>
+          <div class="tm-map-loading" id="mapLoadingBadge" hidden>Memuat peta...</div>
+          <div class="tm-map-brand" title="Klik untuk edit teks label peta">
+            <svg class="apple-logo-svg" viewBox="0 0 170 170" aria-hidden="true">
+              <path fill="currentColor" d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.81-11.77-14.34-5.03-7.86-9.16-16.94-12.41-27.25-3.24-10.31-4.86-20.17-4.86-29.59 0-10.95 2.74-20.16 8.22-27.62 5.48-7.46 12.42-11.31 20.8-11.55 4.81 0 10.15 1.48 16.02 4.44 5.87 2.96 9.65 4.49 11.33 4.61 1.34 0 5.48-1.76 12.41-5.28 6.93-3.52 12.78-5.02 17.53-4.52 13.08 1.05 22.92 6.2 29.52 15.44-11.74 7.12-17.5 17.07-17.28 29.85.22 9.95 3.94 18.23 11.15 24.84 4.92 4.58 10.68 7.49 17.28 8.72-1.39 4.28-2.99 8.43-4.8 12.44zM119.22 31.01c0 7.79-2.85 15.05-8.54 21.78-6.86 8.01-15.16 12.63-24.18 11.9-.12-.95-.19-1.97-.19-3.07 0-7.48 3.26-15.47 9.06-22.02 2.89-3.32 6.56-6.08 11.01-8.28 4.44-2.19 8.65-3.41 12.63-3.64.14 1.14.21 2.25.21 3.33z"/>
+            </svg>
+            <span id="mapBrandText" class="editable-text" contenteditable="true" spellcheck="false">Maps</span>
+          </div>
+        </div>
+
+        <!-- 2. BOTTOM-LEFT TIMESTAMP, LOCATION, COORDINATE CARD & PHOTO CODE -->
+        <div class="tm-bottom-left" id="tmBottomLeft">
+          <div class="tm-time-row">
+            <div id="timeText" class="tm-time editable-text" contenteditable="true" spellcheck="false">13:44</div>
+            <div class="tm-gold-bar" id="tmGoldBar" aria-hidden="true"></div>
+            <div class="tm-date-col">
+              <div id="dateText" class="tm-date editable-text" contenteditable="true" spellcheck="false">25 Sep 2026</div>
+              <div id="dayText" class="tm-day editable-text" contenteditable="true" spellcheck="false">Fri</div>
+            </div>
+          </div>
+
+          <div id="addressText" class="tm-address editable-text" contenteditable="true" spellcheck="false">Jalan Bantul, Bantul, Yogyakarta</div>
+
+          <div class="tm-coord-card" id="tmCoordCard">
+            <div id="coordText" class="tm-coord-line editable-text" contenteditable="true" spellcheck="false">Coordinate: 7.967140°S, 110.287119°E</div>
+            <div id="altitudeText" class="tm-altitude-line editable-text" contenteditable="true" spellcheck="false">Altitude: 17.0m</div>
+          </div>
+
+          <div class="tm-code-wrap" id="tmCodeWrap">
+            <div class="tm-code-row">
+              <svg class="tm-shield-icon" id="bottomShieldSvg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.4L20 5.8V11.6C20 16.7 16.55 20.45 12 22C7.45 20.45 4 16.7 4 11.6V5.8L12 2.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+                <path d="M8.3 12.2L10.9 14.8L15.9 9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="photoCodeLabel" class="tm-code-label editable-text" contenteditable="true" spellcheck="false">Photo Code:</span>
+              <span id="photoCodeValue" class="tm-code-val editable-text" contenteditable="true" spellcheck="false">DG61YRX1TCXY44</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. RIGHT-EDGE VERTICAL VERIFIED WATERMARK -->
+        <div class="tm-right-vertical" id="tmRightVertical">
+          <div class="tm-right-vertical-inner" id="tmRightVerticalInner">
+            <svg class="tm-shield-icon tm-shield-vertical" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.4L20 5.8V11.6C20 16.7 16.55 20.45 12 22C7.45 20.45 4 16.7 4 11.6V5.8L12 2.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M8.3 12.2L10.9 14.8L15.9 9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="verticalVerifiedText" class="tm-vertical-text editable-text" contenteditable="true" spellcheck="false">DG61YRX1TCXY44  Timemark Verified</span>
+          </div>
+        </div>
+
+        <!-- 4. BOTTOM-RIGHT "Photo by Timemark" -->
+        <div class="tm-bottom-right" id="tmBottomRight">
+          <div id="photoByText" class="tm-photo-by editable-text" contenteditable="true" spellcheck="false">Photo by</div>
+          <div class="tm-brand-word">
+            <span id="brandYellowText" class="tm-brand-yellow editable-text" contenteditable="true" spellcheck="false">Time</span><span id="brandWhiteText" class="tm-brand-white editable-text" contenteditable="true" spellcheck="false">mark</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Window Drag Overlay -->
+    <div class="drag-overlay" id="dragOverlay" hidden>
+      <div class="drag-overlay-box">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <p>Lepaskan Foto (.HEIC, JPG, PNG, WebP) untuk Pasang Marker Otomatis</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- Modern HEIC/HEIF decoder (libheif 1.18+ supporting iOS 16/17/18/19 HEIC) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/heic-to@1.3.0/dist/iife/heic-to.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
