@@ -629,14 +629,8 @@
   const btnDownloadMain = document.getElementById('btnDownloadMain');
   const btnDownloadLabel = document.getElementById('btnDownloadLabel');
 
-  let toastTimer = null;
-  function showToast(msg, duration = 2900) {
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
-    }, duration);
+  function showToast() {
+    if (toastEl) toastEl.hidden = true;
   }
 
   function formatByteSize(bytes) {
