@@ -3825,6 +3825,7 @@
     updateMarkerScale();
     refreshAllMapsAndIcons();
   };
-  photoImg.src = createSamplePhotoDataUrl(false);
+  const defaultIsPortrait = window.innerWidth <= 820;
+  photoImg.src = createSamplePhotoDataUrl(defaultIsPortrait);
   loadMapTilesFromApi(false);
 })();
