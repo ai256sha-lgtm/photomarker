@@ -2,7 +2,8 @@
 
 ## 1. Ringkasan Proyek & Stack
 - **Nama Aplikasi**: Photo Marker (`https://github.com/ai256sha-lgtm/photomarker`, Live GitHub Pages: `https://ai256sha-lgtm.github.io/photomarker/`).
-- **Arsitektur**: Murni *Static Single-Page Web App* tanpa *build step* (`index.html`, `styles.css`, `app.js` — Vanilla JS + HTML5 Canvas 2D, tidak memakai Node/npm/bundler).
+- **Arsitektur**: Murni *Static Single-Page Progressive Web App (PWA)* tanpa *build step* (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, `icons/*` — Vanilla JS + HTML5 Canvas 2D, tidak memakai Node/npm/bundler).
+- **Mobile & PWA Native UX**: Pada layar `<= 820px`, kontrol utama berpindah ke *bottom dock* tetap (`#mobileDock`) dan panel pengaturan (`#timePopover`, `#mapPopover`, `#compressPopover`) otomatis tampil sebagai *slide-up bottom sheet* di atas `#sheetBackdrop` dengan dukungan *safe-area*, *offline cache* (`sw.js`), tombol *Install App* (`#btnInstallApp`), serta *Web Share API* (`#btnShareMain`).
 - **Menjalankan Lokal**: `python3 -m http.server 8123 --bind 127.0.0.1` lalu buka `http://127.0.0.1:8123/`.
 - **Bahasa Komunikasi**: Gunakan **Bahasa Indonesia** yang ringkas dan jelas.
 

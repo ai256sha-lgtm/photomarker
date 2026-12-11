@@ -1493,35 +1493,76 @@
   });
 
   // =========================================================================
-  // POPOVER MANAGEMENT
+  // POPOVER & MOBILE BOTTOM SHEET MANAGEMENT
   // =========================================================================
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const mobileDock = document.getElementById('mobileDock');
+  const btnNowInSheet = document.getElementById('btnNowInSheet');
+  const mobileCompressLabel = document.getElementById('mobileCompressLabel');
+
+  function syncSheetBackdrop() {
+    if (!sheetBackdrop) return;
+    const anyOpen = !timePopover.hidden || !mapPopover.hidden || !compressPopover.hidden;
+    const isMobile = window.innerWidth <= 820;
+    sheetBackdrop.hidden = !(anyOpen && isMobile);
+  }
+
   function closeAllPopovers() {
     timePopover.hidden = true;
     mapPopover.hidden = true;
     compressPopover.hidden = true;
+    syncSheetBackdrop();
+  }
+
+  function togglePopover(panel) {
+    const wasHidden = panel.hidden;
+    closeAllPopovers();
+    panel.hidden = !wasHidden;
+    syncSheetBackdrop();
+    if (!panel.hidden) {
+      if (panel === mapPopover) setTimeout(() => placeSearchInput.focus(), 80);
+      if (panel === compressPopover) scheduleEstimateUpdate();
+    }
+  }
+
+  if (sheetBackdrop) {
+    sheetBackdrop.addEventListener('click', closeAllPopovers);
+  }
+
+  if (btnNowInSheet) {
+    btnNowInSheet.addEventListener('click', () => {
+      applyDateObjectToMarker(new Date());
+      showToast('Jam & tanggal diperbarui ke waktu sekarang.');
+    });
   }
 
   btnCustomTime.addEventListener('click', (e) => {
     e.stopPropagation();
-    const wasHidden = timePopover.hidden;
-    closeAllPopovers();
-    timePopover.hidden = !wasHidden;
+    togglePopover(timePopover);
   });
 
   btnMapSettings.addEventListener('click', (e) => {
     e.stopPropagation();
-    const wasHidden = mapPopover.hidden;
-    closeAllPopovers();
-    mapPopover.hidden = !wasHidden;
-    if (!mapPopover.hidden) setTimeout(() => placeSearchInput.focus(), 40);
+    togglePopover(mapPopover);
   });
 
   btnCompressSettings.addEventListener('click', (e) => {
     e.stopPropagation();
-    const wasHidden = compressPopover.hidden;
-    closeAllPopovers();
-    compressPopover.hidden = !wasHidden;
-    if (!compressPopover.hidden) scheduleEstimateUpdate();
+    togglePopover(compressPopover);
+  });
+
+  // Mobile Bottom Dock Actions
+  document.querySelectorAll('[data-mobile-action]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const action = btn.dataset.mobileAction;
+      if (action === 'rotate') btnRotatePhoto.click();
+      else if (action === 'time') togglePopover(timePopover);
+      else if (action === 'gps') btnLiveGps.click();
+      else if (action === 'map') togglePopover(mapPopover);
+      else if (action === 'compress') togglePopover(compressPopover);
+      else if (action === 'reset') btnReset.click();
+    });
   });
 
   const openMapSettingsOnWidgetClick = (e, ignoreEl) => {
@@ -1529,7 +1570,8 @@
     e.stopPropagation();
     closeAllPopovers();
     mapPopover.hidden = false;
-    setTimeout(() => placeSearchInput.focus(), 40);
+    syncSheetBackdrop();
+    setTimeout(() => placeSearchInput.focus(), 80);
   };
 
   tmMapBox.addEventListener('click', (e) => openMapSettingsOnWidgetClick(e, els.mapBrandText));
@@ -1543,17 +1585,20 @@
       e.stopPropagation();
       const target = document.getElementById(btn.dataset.close);
       if (target) target.hidden = true;
+      syncSheetBackdrop();
     });
   });
 
   document.addEventListener('click', (e) => {
-    if (!timePopover.hidden && !timePopover.contains(e.target) && e.target !== btnCustomTime) {
+    if (mobileDock && mobileDock.contains(e.target)) return;
+    if (!timePopover.hidden && !timePopover.contains(e.target) && !btnCustomTime.contains(e.target)) {
       timePopover.hidden = true;
+      syncSheetBackdrop();
     }
     if (
       !mapPopover.hidden &&
       !mapPopover.contains(e.target) &&
-      e.target !== btnMapSettings &&
+      !btnMapSettings.contains(e.target) &&
       !tmMapBox.contains(e.target) &&
       !gmcMapWrap.contains(e.target) &&
       !jsMapWrap.contains(e.target) &&
@@ -1561,11 +1606,15 @@
       !gcRadarWrap.contains(e.target)
     ) {
       mapPopover.hidden = true;
+      syncSheetBackdrop();
     }
     if (!compressPopover.hidden && !compressPopover.contains(e.target) && !btnCompressSettings.contains(e.target)) {
       compressPopover.hidden = true;
+      syncSheetBackdrop();
     }
   });
+
+  window.addEventListener('resize', syncSheetBackdrop);
 
   // =========================================================================
   // COORDINATES, GEOCODING, ELEVATION, WEATHER & MAP TILE API (ALL 5 THEMES!)
@@ -2655,10 +2704,13 @@
 
     if (isPng) {
       compressSummaryBadge.textContent = state.outMaxRes > 0 ? `PNG • ${state.outMaxRes}px` : 'PNG • Lossless';
+      if (mobileCompressLabel) mobileCompressLabel.textContent = 'PNG';
     } else if (state.outTargetKbEnabled) {
       compressSummaryBadge.textContent = `${fmtLabel} • ≤${state.outTargetKb}KB`;
+      if (mobileCompressLabel) mobileCompressLabel.textContent = `≤${state.outTargetKb}KB`;
     } else {
       compressSummaryBadge.textContent = `${fmtLabel} • ${state.outQuality}%`;
+      if (mobileCompressLabel) mobileCompressLabel.textContent = `${fmtLabel} ${state.outQuality}%`;
     }
   }
 
@@ -3415,6 +3467,86 @@
   }
 
   btnDownloadMain.addEventListener('click', downloadCompressedImage);
+
+  // =========================================================================
+  // NATIVE MOBILE WEB SHARE API & PWA SERVICE WORKER / INSTALL PROMPT
+  // =========================================================================
+  const shareGroup = document.getElementById('shareGroup');
+  const btnShareMain = document.getElementById('btnShareMain');
+  const btnInstallApp = document.getElementById('btnInstallApp');
+
+  if (shareGroup && btnShareMain && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    try {
+      const probeFile = new File([new Uint8Array([1])], 'test.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [probeFile] })) {
+        shareGroup.hidden = false;
+      }
+    } catch {}
+
+    btnShareMain.addEventListener('click', async () => {
+      btnShareMain.disabled = true;
+      btnShareMain.textContent = 'Menyiapkan...';
+      try {
+        const { blob } = await generateOutputBlob();
+        if (!blob) return;
+        const ext = state.outFormat === 'png' ? 'png' : state.outFormat === 'webp' ? 'webp' : 'jpg';
+        const mime = getMimeType(state.outFormat);
+        const file = new File([blob], `${state.fileNameBase}.${ext}`, { type: mime });
+        await navigator.share({ files: [file], title: 'Photo Marker' });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Gagal membagikan foto, silakan gunakan tombol Download.');
+        }
+      } finally {
+        btnShareMain.disabled = false;
+        btnShareMain.textContent = 'Bagikan Langsung (WhatsApp / Galeri)';
+      }
+    });
+  }
+
+  // Register Service Worker for Offline & Native Installable PWA
+  if ('serviceWorker' in navigator) {
+    const registerSw = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (document.readyState === 'complete') registerSw();
+    else window.addEventListener('load', registerSw);
+  }
+
+  // Handle Install Prompt (Android Chrome / Desktop Chrome / Edge) + iOS Safari Tip
+  let deferredInstallPrompt = null;
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (!isStandalone && isIos && btnInstallApp) {
+    btnInstallApp.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btnInstallApp && !isStandalone) btnInstallApp.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (btnInstallApp) btnInstallApp.hidden = true;
+    showToast('Photo Marker berhasil di-install di perangkat Anda!');
+  });
+
+  if (btnInstallApp) {
+    btnInstallApp.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          btnInstallApp.hidden = true;
+        }
+        deferredInstallPrompt = null;
+      } else if (isIos) {
+        showToast('Di iPhone/iPad: ketuk tombol Share (kotak panah ke atas) → "Add to Home Screen".', 5000);
+      }
+    });
+  }
 
   // =========================================================================
   // INITIALIZATION
