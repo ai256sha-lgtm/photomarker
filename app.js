@@ -323,7 +323,7 @@
 
   const THEME_CONFIGS = {
     theme1: {
-      badgeLabel: 'TEMA 3: TIMEMARK',
+      badgeLabel: 'TEMA 3: PHOTOMARK',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 16,
@@ -341,9 +341,9 @@
         altitudeText: 'Altitude: 34.0m',
         photoCodeLabel: 'Photo Code:',
         photoCodeValue: 'DG61YRX1TCXY44',
-        verticalVerifiedText: 'DG61YRX1TCXY44  Timemark Verified',
+        verticalVerifiedText: 'DG61YRX1TCXY44  Photomark Verified',
         photoByText: 'Photo by',
-        brandYellowText: 'Time',
+        brandYellowText: 'Photo',
         brandWhiteText: 'mark',
       },
     },
@@ -431,6 +431,13 @@
     },
   };
 
+  function generateRandomPhotoCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ123456789';
+    let code = '';
+    for (let i = 0; i < 14; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
   function pickAndApplyRandomInternationalPreset() {
     let idx = Math.floor(Math.random() * INTERNATIONAL_LOCATIONS.length);
     if (INTERNATIONAL_LOCATIONS.length > 1 && idx === currentPresetIdx) {
@@ -458,9 +465,12 @@
       cfg.lon = loc.lon;
     });
 
+    const randCode = generateRandomPhotoCode();
     THEME_CONFIGS.theme1.texts.addressText = short3Part;
     THEME_CONFIGS.theme1.texts.coordText = `Coordinate: ${absLat6}°${ns}, ${absLon6}°${ew}`;
     THEME_CONFIGS.theme1.texts.altitudeText = `Altitude: ${loc.elev.toFixed(1)}m`;
+    THEME_CONFIGS.theme1.texts.photoCodeValue = randCode;
+    THEME_CONFIGS.theme1.texts.verticalVerifiedText = `${randCode}  Photomark Verified`;
 
     THEME_CONFIGS.theme2.texts.t2TitleText = t2Title;
     THEME_CONFIGS.theme2.texts.t2AddressText = t2Full;
@@ -2635,11 +2645,11 @@
     if (!state.syncCode) return;
     const newCode = (els.photoCodeValue.textContent || '').trim();
     const currentRight = els.verticalVerifiedText.textContent || '';
-    const parts = currentRight.trim().split(/\s{2,}|\s+(?=Timemark)/);
+    const parts = currentRight.trim().split(/\s{2,}|\s+(?=Photomark|Timemark)/);
     if (parts.length >= 2) {
       els.verticalVerifiedText.textContent = `${newCode}  ${parts.slice(1).join(' ')}`;
     } else {
-      els.verticalVerifiedText.textContent = `${newCode}  Timemark Verified`;
+      els.verticalVerifiedText.textContent = `${newCode}  Photomark Verified`;
     }
   });
 
@@ -2649,11 +2659,11 @@
       els.t2MagnetText.textContent = `${mag} uT`;
       showToast(`Medan magnet diacak: ${mag} uT`);
     } else {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ123456789';
-      let code = '';
-      for (let i = 0; i < 14; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      const code = generateRandomPhotoCode();
+      THEME_CONFIGS.theme1.texts.photoCodeValue = code;
+      THEME_CONFIGS.theme1.texts.verticalVerifiedText = `${code}  Photomark Verified`;
       els.photoCodeValue.textContent = code;
-      els.verticalVerifiedText.textContent = `${code}  Timemark Verified`;
+      els.verticalVerifiedText.textContent = `${code}  Photomark Verified`;
       showToast(`Photo Code baru: ${code}`);
     }
   });
