@@ -1767,7 +1767,7 @@ body {
     width: 100%;
     max-width: 100vw;
     overflow: hidden;
-    padding: calc(6px + env(safe-area-inset-top)) 10px 7px;
+    padding: calc(10px + env(safe-area-inset-top)) 10px 8px;
     gap: 6px;
     background: #141b26;
     backdrop-filter: none;
@@ -2008,6 +2008,22 @@ body {
 }
 
 /* ================= INLINE LIVE CAMERA BAR (ON MARKER STAGE) ================= */
+.live-camera-video.cam-orient-portrait {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  height: min(64dvh, 520px);
+  width: auto;
+  max-width: calc(100vw - 16px);
+}
+
+.live-camera-video.cam-orient-landscape {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: min(94vw, 680px);
+  height: auto;
+  max-height: calc(100dvh - 236px);
+}
+
 .camera-flash {
   position: absolute;
   inset: 0;

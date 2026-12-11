@@ -637,27 +637,68 @@
   }
 
   const liveCameraVideo = document.getElementById('liveCameraVideo');
+  let cameraOrientOverride = null; // null (auto) | 'portrait' | 'landscape'
 
   function updateMarkerScale() {
     const isCamLive = liveCameraVideo && !liveCameraVideo.hidden;
     const mediaEl = isCamLive ? liveCameraVideo : photoImg;
     const rect = mediaEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const natW = (isCamLive ? liveCameraVideo.videoWidth : photoImg.naturalWidth) || rect.width;
-    const natH = (isCamLive ? liveCameraVideo.videoHeight : photoImg.naturalHeight) || rect.height;
-    state.orientation = natH > natW ? 'portrait' : 'landscape';
-    photoStage.dataset.orientation = state.orientation;
+
+    let nextOrientation;
+    if (isCamLive && cameraOrientOverride) {
+      nextOrientation = cameraOrientOverride;
+    } else {
+      const natW = (isCamLive ? liveCameraVideo.videoWidth : photoImg.naturalWidth) || rect.width;
+      const natH = (isCamLive ? liveCameraVideo.videoHeight : photoImg.naturalHeight) || rect.height;
+      nextOrientation = natH > natW ? 'portrait' : 'landscape';
+    }
+
+    const orientChanged = state.orientation !== nextOrientation || photoStage.dataset.orientation !== nextOrientation;
+    state.orientation = nextOrientation;
+    photoStage.dataset.orientation = nextOrientation;
 
     const minDim = Math.min(rect.width, rect.height);
     photoStage.style.setProperty('--u', `${minDim / 564}px`);
     photoStage.style.setProperty('--u2', `${minDim / 701}px`);
     photoStage.style.setProperty('--u3', `${minDim / 576}px`);
+
+    if (orientChanged && isCamLive && typeof refreshAllMapsAndIcons === 'function') {
+      requestAnimationFrame(() => refreshAllMapsAndIcons());
+    }
   }
 
   const resizeObserver = new ResizeObserver(() => updateMarkerScale());
   resizeObserver.observe(photoImg);
-  if (liveCameraVideo) resizeObserver.observe(liveCameraVideo);
+  if (liveCameraVideo) {
+    resizeObserver.observe(liveCameraVideo);
+    liveCameraVideo.addEventListener('loadedmetadata', () => updateMarkerScale());
+    liveCameraVideo.addEventListener('resize', () => {
+      // Auto-sync when device physically rotates and video stream swaps W/H
+      cameraOrientOverride = null;
+      liveCameraVideo.classList.remove('cam-orient-portrait', 'cam-orient-landscape');
+      updateMarkerScale();
+    });
+  }
   window.addEventListener('resize', updateMarkerScale);
+  window.addEventListener('orientationchange', () => {
+    if (liveCameraVideo && !liveCameraVideo.hidden) {
+      cameraOrientOverride = null;
+      liveCameraVideo.classList.remove('cam-orient-portrait', 'cam-orient-landscape');
+    }
+    setTimeout(updateMarkerScale, 120);
+    setTimeout(updateMarkerScale, 360);
+  });
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', () => {
+      if (liveCameraVideo && !liveCameraVideo.hidden) {
+        cameraOrientOverride = null;
+        liveCameraVideo.classList.remove('cam-orient-portrait', 'cam-orient-landscape');
+      }
+      setTimeout(updateMarkerScale, 120);
+      setTimeout(updateMarkerScale, 360);
+    });
+  }
 
   // =========================================================================
   // 5-THEME SWITCHER
@@ -2417,55 +2458,8 @@
     c.height = h;
     const ctx = c.getContext('2d');
 
-    const wallGrad = ctx.createLinearGradient(0, 0, w, h);
-    wallGrad.addColorStop(0, '#c8c4be');
-    wallGrad.addColorStop(0.5, '#9d9890');
-    wallGrad.addColorStop(1, '#585c66');
-    ctx.fillStyle = wallGrad;
+    ctx.fillStyle = '#26303d';
     ctx.fillRect(0, 0, w, h);
-
-    ctx.save();
-    ctx.translate(w * 0.22, 0);
-    ctx.strokeStyle = 'rgba(65, 70, 78, 0.22)';
-    ctx.lineWidth = 3;
-    for (let gx = 0; gx < w * 0.8; gx += 74) {
-      for (let gy = 20; gy < h * 0.72; gy += 74) {
-        const ox = (gy / 74) % 2 === 0 ? 0 : 18;
-        ctx.strokeRect(gx + ox, gy, 42, 42);
-        ctx.fillStyle = 'rgba(235, 238, 242, 0.16)';
-        ctx.fillRect(gx + ox + 12, gy + 12, 34, 34);
-      }
-    }
-    ctx.restore();
-
-    ctx.fillStyle = '#dfbe57';
-    ctx.fillRect(w * 0.22, h * 0.14, w * 0.16, h * 0.5);
-
-    const curtGrad = ctx.createLinearGradient(w * 0.18, 0, w * 0.25, 0);
-    curtGrad.addColorStop(0, '#7c583a');
-    curtGrad.addColorStop(0.5, '#a07550');
-    curtGrad.addColorStop(1, '#6c4b30');
-    ctx.fillStyle = curtGrad;
-    ctx.fillRect(w * 0.18, h * 0.08, w * 0.065, h * 0.56);
-
-    const floorGrad = ctx.createLinearGradient(0, h * 0.45, 0, h);
-    floorGrad.addColorStop(0, 'rgba(30, 38, 52, 0)');
-    floorGrad.addColorStop(0.45, 'rgba(28, 36, 48, 0.68)');
-    floorGrad.addColorStop(1, 'rgba(20, 26, 36, 0.88)');
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, h * 0.45, w, h * 0.55);
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
-    ctx.font = '600 22px "Roboto", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 8;
-    ctx.fillText('CONTOH KANVAS — UPLOAD FOTO (.HEIC / JPG / PNG)', w * 0.52, h * 0.36);
-    ctx.font = '400 16px "Roboto", sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.fillText('5 Pilihan Tema • Otomatis Portrait & Landscape • Klik teks untuk edit!', w * 0.52, h * 0.405);
-    ctx.restore();
 
     return c.toDataURL('image/jpeg', 0.92);
   }
@@ -2511,6 +2505,20 @@
   }
 
   btnRotatePhoto.addEventListener('click', () => {
+    // When inline live camera is active, toggle Portrait <-> Landscape preview & marker layout
+    if (liveCameraVideo && !liveCameraVideo.hidden) {
+      const nextOrient = state.orientation === 'portrait' ? 'landscape' : 'portrait';
+      cameraOrientOverride = nextOrient;
+      liveCameraVideo.classList.toggle('cam-orient-portrait', nextOrient === 'portrait');
+      liveCameraVideo.classList.toggle('cam-orient-landscape', nextOrient === 'landscape');
+      requestAnimationFrame(() => {
+        updateMarkerScale();
+        refreshAllMapsAndIcons();
+      });
+      showToast(`Orientasi kamera & marker: ${nextOrient === 'portrait' ? 'Portrait' : 'Landscape'}`);
+      return;
+    }
+
     if (!photoImg.complete || !photoImg.naturalWidth) return;
     if (state.isUsingSamplePhoto) {
       const nextPortrait = state.orientation === 'landscape';
@@ -3526,7 +3534,11 @@
 
   function closeInlineCamera() {
     stopCameraStream();
-    if (liveCameraVideo) liveCameraVideo.hidden = true;
+    cameraOrientOverride = null;
+    if (liveCameraVideo) {
+      liveCameraVideo.hidden = true;
+      liveCameraVideo.classList.remove('cam-orient-portrait', 'cam-orient-landscape');
+    }
     if (inlineCamBar) inlineCamBar.hidden = true;
     photoImg.hidden = false;
     photoStage.classList.remove('is-camera-live');
@@ -3603,16 +3615,34 @@
 
     const vw = liveCameraVideo.videoWidth;
     const vh = liveCameraVideo.videoHeight;
+
+    // Match crop aspect ratio if user toggled Portrait/Landscape override while camera is live
+    let sx = 0;
+    let sy = 0;
+    let sw = vw;
+    let sh = vh;
+    if (cameraOrientOverride) {
+      const targetRatio = cameraOrientOverride === 'portrait' ? 3 / 4 : 4 / 3;
+      const srcRatio = vw / vh;
+      if (srcRatio > targetRatio) {
+        sw = Math.round(vh * targetRatio);
+        sx = Math.round((vw - sw) / 2);
+      } else if (srcRatio < targetRatio) {
+        sh = Math.round(vw / targetRatio);
+        sy = Math.round((vh - sh) / 2);
+      }
+    }
+
     const c = document.createElement('canvas');
-    c.width = vw;
-    c.height = vh;
+    c.width = sw;
+    c.height = sh;
     const ctx = c.getContext('2d');
 
     if (cameraFacing === 'user') {
-      ctx.translate(vw, 0);
+      ctx.translate(sw, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(liveCameraVideo, 0, 0, vw, vh);
+    ctx.drawImage(liveCameraVideo, sx, sy, sw, sh, 0, 0, sw, sh);
 
     // Auto stamp exact capture time
     applyDateObjectToMarker(new Date());
@@ -3632,7 +3662,7 @@
           closeInlineCamera();
           refreshAllMapsAndIcons();
           const orient = state.orientation === 'portrait' ? 'Portrait' : 'Landscape';
-          showToast(`Foto dijepret (${vw}×${vh} • ${orient})! Siap edit / Download.`);
+          showToast(`Foto dijepret (${sw}×${sh} • ${orient})! Siap edit / Download.`);
         };
         photoImg.src = url;
       },
