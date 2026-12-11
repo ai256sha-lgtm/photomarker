@@ -36,11 +36,11 @@
           type="password"
           id="pinInput"
           class="pin-input"
-          inputmode="numeric"
-          pattern="[0-9]*"
+          inputmode="none"
+          readonly
           placeholder="•••••••"
           maxlength="16"
-          autofocus
+          aria-label="PIN Akses"
           required
         />
         <div class="pin-error" id="pinError" hidden>PIN yang Anda masukkan salah.</div>
@@ -94,11 +94,11 @@
 
         <!-- 5-Theme Switcher (Desktop Topbar; Mobile uses Bottom Dock) -->
         <div class="theme-switcher desktop-only" role="group" aria-label="Pilih Tema Marker">
-          <button type="button" class="theme-tab active" data-theme="theme1" title="Tema 1: Timemark">Tema 1</button>
-          <button type="button" class="theme-tab" data-theme="theme2" title="Tema 2: GPS Map Camera">Tema 2</button>
-          <button type="button" class="theme-tab" data-theme="theme3" title="Tema 3: Journey Stamp">Tema 3</button>
-          <button type="button" class="theme-tab" data-theme="theme4" title="Tema 4: Timestamp Classic + Kompas">Tema 4</button>
-          <button type="button" class="theme-tab" data-theme="theme5" title="Tema 5: GeoCam Modern Radar">Tema 5</button>
+          <button type="button" class="theme-tab active" data-theme="theme4" title="Tema 1: Timestamp Classic + Kompas">Tema 1</button>
+          <button type="button" class="theme-tab" data-theme="theme5" title="Tema 2: GeoCam Modern Radar">Tema 2</button>
+          <button type="button" class="theme-tab" data-theme="theme1" title="Tema 3: Timemark">Tema 3</button>
+          <button type="button" class="theme-tab" data-theme="theme2" title="Tema 4: GPS Map Camera">Tema 4</button>
+          <button type="button" class="theme-tab" data-theme="theme3" title="Tema 5: Journey Stamp">Tema 5</button>
         </div>
 
         <!-- Live Camera Preview & Shoot -->
@@ -266,7 +266,7 @@
             <div class="popover-group" id="syncCodeWrap">
               <label class="popover-check">
                 <input type="checkbox" id="syncCodeToggle" checked />
-                <span>Sinkronkan Photo Code kiri &amp; kanan (Tema 1)</span>
+                <span>Sinkronkan Photo Code kiri &amp; kanan (Tema 3)</span>
               </label>
             </div>
           </div>
@@ -402,27 +402,29 @@
     <main class="workspace" id="workspace">
       <div class="drop-banner" id="dropBanner">
         <div class="drop-banner-content">
-          <span class="badge-live" id="activeThemeBadge">TEMA 1: TIMEMARK</span>
-          <span>Pilih <strong>Tema 1 – 5</strong> di atas, upload foto (<strong>.HEIC</strong>/JPG/PNG) Portrait atau Landscape, &amp; klik teks mana saja di atas foto untuk edit Live WYSIWYG!</span>
+          <span class="badge-live" id="activeThemeBadge">TEMA 1: TIMESTAMP CLASSIC</span>
+          <span>Pilih <strong>Tema 1 – 5</strong> di atas, buka <strong>Kamera</strong> untuk live preview dengan marker, atau upload foto (<strong>.HEIC</strong>/JPG/PNG)!</span>
         </div>
         <label class="drop-banner-btn" for="photoInput">Pilih Foto</label>
       </div>
 
-      <!-- Photo + Live WYSIWYG Marker Stage -->
+      <!-- Photo + Live Camera + Live WYSIWYG Marker Stage -->
       <div class="stage-viewport" id="stageViewport">
-        <div class="photo-stage" id="photoStage" data-active-theme="theme1" data-orientation="landscape">
+        <div class="photo-stage" id="photoStage" data-active-theme="theme4" data-orientation="landscape">
           <img id="photoImg" class="photo-img" alt="Foto dengan marker" draggable="false" />
+          <video id="liveCameraVideo" class="photo-img live-camera-video" autoplay playsinline muted hidden></video>
+          <div class="camera-flash" id="cameraFlash"></div>
 
-          <!-- Converting HEIC Loading Overlay -->
+          <!-- Converting HEIC / Camera Loading Overlay -->
           <div class="stage-loading" id="stageLoading" hidden>
             <div class="spinner"></div>
             <span id="stageLoadingText">Mengonversi foto HEIC...</span>
           </div>
 
           <!-- ========================================================== -->
-          <!-- TEMA 1: TIMEMARK                                           -->
+          <!-- TEMA 3: TIMEMARK (Internal theme1Layer)                    -->
           <!-- ========================================================== -->
-          <div class="theme-layer theme1-layer" id="theme1Layer">
+          <div class="theme-layer theme1-layer" id="theme1Layer" hidden>
             <div class="tm-map-box" id="tmMapBox" title="Klik untuk ganti lokasi / atur peta">
               <canvas id="miniMapCanvas" width="302" height="302"></canvas>
               <div class="tm-map-loading" id="mapLoadingBadge" hidden>Memuat peta...</div>
@@ -583,9 +585,9 @@
           </div>
 
           <!-- ========================================================== -->
-          <!-- TEMA 4: TIMESTAMP CAMERA CLASSIC + COMPASS ROSE            -->
+          <!-- TEMA 1 (DEFAULT): TIMESTAMP CAMERA CLASSIC + COMPASS ROSE  -->
           <!-- ========================================================== -->
-          <div class="theme-layer theme4-layer" id="theme4Layer" hidden>
+          <div class="theme-layer theme4-layer" id="theme4Layer">
             <!-- Top-Left Circular Camera Compass Rose -->
             <div class="tc-compass-box" id="tcCompassBox" title="Klik untuk atur arah kompas / lokasi">
               <canvas id="tcCompassCanvas" width="160" height="160"></canvas>
@@ -633,6 +635,31 @@
         </div>
       </div>
 
+      <!-- Inline Live Camera Controls Bar (Shown right below stage while camera is live) -->
+      <div class="inline-cam-bar" id="inlineCamBar" hidden>
+        <button type="button" class="cam-pill-btn" id="btnCloseCamera" title="Tutup live kamera">
+          &times; Batal
+        </button>
+
+        <button type="button" class="cam-shutter-btn" id="btnCameraCapture" aria-label="Jepret Foto" title="Jepret Foto">
+          <span class="cam-shutter-inner"></span>
+        </button>
+
+        <div class="inline-cam-right">
+          <button type="button" class="cam-round-btn" id="btnCameraFlip" aria-label="Balik Kamera" title="Ganti Kamera Depan / Belakang">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+          </button>
+          <button type="button" class="cam-pill-btn cam-pill-sm" id="btnNativeCameraFallback" title="Buka aplikasi kamera bawaan HP">
+            HP
+          </button>
+        </div>
+      </div>
+
       <!-- Full-Window Drag Overlay -->
       <div class="drag-overlay" id="dragOverlay" hidden>
         <div class="drag-overlay-box">
@@ -652,11 +679,11 @@
     <!-- Native Mobile Bottom Dock (Visible on Mobile <= 820px) -->
     <nav class="mobile-dock" id="mobileDock" aria-label="Kontrol Mobile">
       <div class="mobile-theme-strip" role="group" aria-label="Pilih Tema Mobile">
-        <button type="button" class="theme-tab active" data-theme="theme1">Tema 1</button>
-        <button type="button" class="theme-tab" data-theme="theme2">Tema 2</button>
-        <button type="button" class="theme-tab" data-theme="theme3">Tema 3</button>
-        <button type="button" class="theme-tab" data-theme="theme4">Tema 4</button>
-        <button type="button" class="theme-tab" data-theme="theme5">Tema 5</button>
+        <button type="button" class="theme-tab active" data-theme="theme4">Tema 1</button>
+        <button type="button" class="theme-tab" data-theme="theme5">Tema 2</button>
+        <button type="button" class="theme-tab" data-theme="theme1">Tema 3</button>
+        <button type="button" class="theme-tab" data-theme="theme2">Tema 4</button>
+        <button type="button" class="theme-tab" data-theme="theme3">Tema 5</button>
       </div>
       <div class="mobile-nav-row">
         <button type="button" class="dock-btn" data-mobile-action="rotate">
@@ -715,57 +742,6 @@
         </button>
       </div>
     </nav>
-  </div>
-
-  <!-- ================= FULL-SCREEN LIVE CAMERA VIEWFINDER ================= -->
-  <div class="camera-modal" id="cameraModal" hidden>
-    <div class="camera-topbar">
-      <button type="button" class="cam-pill-btn" id="btnCloseCamera" aria-label="Tutup Kamera">
-        &times; Tutup
-      </button>
-
-      <label class="cam-auto-time" title="Otomatis isi jam &amp; tanggal saat ini ketika jepret">
-        <input type="checkbox" id="camAutoTimeToggle" checked />
-        <span>Auto Waktu</span>
-      </label>
-
-      <button type="button" class="cam-pill-btn" id="btnNativeCameraFallback" title="Gunakan aplikasi kamera bawaan HP">
-        Kamera HP
-      </button>
-    </div>
-
-    <div class="camera-stage">
-      <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
-      <div class="camera-grid-lines" aria-hidden="true"></div>
-      <div class="camera-flash" id="cameraFlash"></div>
-      <div class="camera-status" id="cameraStatus" hidden>
-        <p id="cameraStatusMsg">Membuka kamera...</p>
-        <button type="button" class="btn btn-camera" id="btnRetryNativeCam" hidden>Gunakan Kamera Bawaan HP</button>
-      </div>
-    </div>
-
-    <div class="camera-bottombar">
-      <label class="cam-round-btn" for="photoInput" id="btnCamToGallery" title="Pilih dari Galeri">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" />
-          <polyline points="21 15 16 10 5 21" />
-        </svg>
-      </label>
-
-      <button type="button" class="cam-shutter-btn" id="btnCameraCapture" aria-label="Ambil Foto" title="Jepret Foto">
-        <span class="cam-shutter-inner"></span>
-      </button>
-
-      <button type="button" class="cam-round-btn" id="btnCameraFlip" aria-label="Ganti Kamera Depan/Belakang" title="Ganti Kamera Depan / Belakang">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="17 1 21 5 17 9" />
-          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-          <polyline points="7 23 3 19 7 15" />
-          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-        </svg>
-      </button>
-    </div>
   </div>
 
   <div class="toast" id="toast" hidden></div>

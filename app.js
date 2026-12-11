@@ -108,11 +108,11 @@
     try {
       sessionStorage.removeItem(PIN_SESSION_KEY);
     } catch {}
+    if (typeof closeInlineCamera === 'function') closeInlineCamera();
     appShell.hidden = true;
     pinGate.hidden = false;
     pinInput.value = '';
     pinError.hidden = true;
-    setTimeout(() => pinInput.focus(), 50);
   }
 
   try {
@@ -135,7 +135,7 @@
       pinCard.classList.remove('shake');
       void pinCard.offsetWidth;
       pinCard.classList.add('shake');
-      pinInput.select();
+      pinInput.value = '';
     }
   });
 
@@ -161,12 +161,34 @@
       } else if (k === 'back') {
         pinInput.value = pinInput.value.slice(0, -1);
         pinError.hidden = true;
-      } else {
+      } else if (pinInput.value.length < 16) {
         pinInput.value += k;
         pinInput.dispatchEvent(new Event('input'));
       }
-      pinInput.focus();
     });
+  });
+
+  // Allow physical keyboard typing on desktop without opening software keyboard on phones
+  window.addEventListener('keydown', (e) => {
+    if (pinGate.hidden) return;
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      if (pinInput.value.length < 16) {
+        pinInput.value += e.key;
+        pinInput.dispatchEvent(new Event('input'));
+      }
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      pinInput.value = pinInput.value.slice(0, -1);
+      pinError.hidden = true;
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      pinInput.value = '';
+      pinError.hidden = true;
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      pinForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
   });
 
   btnLockApp.addEventListener('click', lockAppUI);
@@ -301,7 +323,7 @@
 
   const THEME_CONFIGS = {
     theme1: {
-      badgeLabel: 'TEMA 1: TIMEMARK',
+      badgeLabel: 'TEMA 3: TIMEMARK',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 16,
@@ -326,7 +348,7 @@
       },
     },
     theme2: {
-      badgeLabel: 'TEMA 2: GPS MAP CAMERA',
+      badgeLabel: 'TEMA 4: GPS MAP CAMERA',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 17,
@@ -352,7 +374,7 @@
       },
     },
     theme3: {
-      badgeLabel: 'TEMA 3: JOURNEY STAMP',
+      badgeLabel: 'TEMA 5: JOURNEY STAMP',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 17,
@@ -372,7 +394,7 @@
       },
     },
     theme4: {
-      badgeLabel: 'TEMA 4: TIMESTAMP CLASSIC',
+      badgeLabel: 'TEMA 1: TIMESTAMP CLASSIC',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 16,
@@ -389,7 +411,7 @@
       },
     },
     theme5: {
-      badgeLabel: 'TEMA 5: GEOCAM MODERN',
+      badgeLabel: 'TEMA 2: GEOCAM MODERN',
       lat: 35.659495,
       lon: 139.700554,
       zoom: 16,
@@ -475,14 +497,14 @@
   }
 
   const state = {
-    activeTheme: 'theme1',
+    activeTheme: 'theme4',
     orientation: 'landscape',
     isUsingSamplePhoto: true,
-    lat: THEME_CONFIGS.theme1.lat,
-    lon: THEME_CONFIGS.theme1.lon,
-    zoom: THEME_CONFIGS.theme1.zoom,
-    coneAngle: THEME_CONFIGS.theme1.coneAngle,
-    mapMode: THEME_CONFIGS.theme1.mapMode,
+    lat: THEME_CONFIGS.theme4.lat,
+    lon: THEME_CONFIGS.theme4.lon,
+    zoom: THEME_CONFIGS.theme4.zoom,
+    coneAngle: THEME_CONFIGS.theme4.coneAngle,
+    mapMode: THEME_CONFIGS.theme4.mapMode,
     userOverrodeLocation: false,
     lastTempC: 32,
     lastWindKmh: 10,
@@ -614,11 +636,15 @@
     return `${(kb / 1024).toFixed(2)} MB`;
   }
 
+  const liveCameraVideo = document.getElementById('liveCameraVideo');
+
   function updateMarkerScale() {
-    const rect = photoImg.getBoundingClientRect();
+    const isCamLive = liveCameraVideo && !liveCameraVideo.hidden;
+    const mediaEl = isCamLive ? liveCameraVideo : photoImg;
+    const rect = mediaEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const natW = photoImg.naturalWidth || rect.width;
-    const natH = photoImg.naturalHeight || rect.height;
+    const natW = (isCamLive ? liveCameraVideo.videoWidth : photoImg.naturalWidth) || rect.width;
+    const natH = (isCamLive ? liveCameraVideo.videoHeight : photoImg.naturalHeight) || rect.height;
     state.orientation = natH > natW ? 'portrait' : 'landscape';
     photoStage.dataset.orientation = state.orientation;
 
@@ -630,6 +656,7 @@
 
   const resizeObserver = new ResizeObserver(() => updateMarkerScale());
   resizeObserver.observe(photoImg);
+  if (liveCameraVideo) resizeObserver.observe(liveCameraVideo);
   window.addEventListener('resize', updateMarkerScale);
 
   // =========================================================================
@@ -3469,25 +3496,19 @@
   btnDownloadMain.addEventListener('click', downloadCompressedImage);
 
   // =========================================================================
-  // LIVE CAMERA VIEWFINDER & SHUTTER CAPTURE (getUserMedia + Native Fallback)
+  // INLINE LIVE CAMERA PREVIEW DIRECTLY UNDER MARKER OVERLAY
   // =========================================================================
   const btnOpenCamera = document.getElementById('btnOpenCamera');
   const nativeCameraInput = document.getElementById('nativeCameraInput');
-  const cameraModal = document.getElementById('cameraModal');
-  const cameraVideo = document.getElementById('cameraVideo');
+  const inlineCamBar = document.getElementById('inlineCamBar');
   const cameraFlash = document.getElementById('cameraFlash');
-  const cameraStatus = document.getElementById('cameraStatus');
-  const cameraStatusMsg = document.getElementById('cameraStatusMsg');
-  const btnRetryNativeCam = document.getElementById('btnRetryNativeCam');
   const btnCloseCamera = document.getElementById('btnCloseCamera');
   const btnNativeCameraFallback = document.getElementById('btnNativeCameraFallback');
   const btnCameraCapture = document.getElementById('btnCameraCapture');
   const btnCameraFlip = document.getElementById('btnCameraFlip');
-  const btnCamToGallery = document.getElementById('btnCamToGallery');
-  const camAutoTimeToggle = document.getElementById('camAutoTimeToggle');
 
   let activeCameraStream = null;
-  let cameraFacing = 'environment'; // Default rear camera for field/geotag photos
+  let cameraFacing = 'environment';
 
   function stopCameraStream() {
     if (activeCameraStream) {
@@ -3498,29 +3519,39 @@
       });
       activeCameraStream = null;
     }
-    if (cameraVideo) {
-      cameraVideo.srcObject = null;
+    if (liveCameraVideo) {
+      liveCameraVideo.srcObject = null;
     }
   }
 
-  function closeCameraModal() {
+  function closeInlineCamera() {
     stopCameraStream();
-    if (cameraModal) cameraModal.hidden = true;
+    if (liveCameraVideo) liveCameraVideo.hidden = true;
+    if (inlineCamBar) inlineCamBar.hidden = true;
+    photoImg.hidden = false;
+    photoStage.classList.remove('is-camera-live');
+    stageLoading.hidden = true;
+    requestAnimationFrame(() => updateMarkerScale());
   }
 
-  async function startCameraStream(facing = 'environment') {
+  async function startInlineCamera(facing = 'environment') {
     stopCameraStream();
+    closeAllPopovers();
     cameraFacing = facing;
-    cameraVideo.classList.toggle('is-mirrored', facing === 'user');
-    cameraStatus.hidden = false;
-    cameraStatusMsg.textContent = 'Membuka kamera...';
-    btnRetryNativeCam.hidden = true;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      cameraStatusMsg.textContent = 'Browser tidak mendukung live preview kamera. Gunakan kamera bawaan perangkat.';
-      btnRetryNativeCam.hidden = false;
+      showToast('Browser tidak mendukung live kamera. Membuka kamera bawaan HP...');
+      if (nativeCameraInput) nativeCameraInput.click();
       return;
     }
+
+    photoImg.hidden = true;
+    liveCameraVideo.hidden = false;
+    liveCameraVideo.classList.toggle('is-mirrored', facing === 'user');
+    inlineCamBar.hidden = false;
+    photoStage.classList.add('is-camera-live');
+    stageLoadingText.textContent = 'Membuka kamera live...';
+    stageLoading.hidden = false;
 
     try {
       let stream = null;
@@ -3534,46 +3565,44 @@
           audio: false,
         });
       } catch {
-        // Fallback if device rejects ideal facingMode/resolution constraints
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
 
-      if (cameraModal.hidden) {
+      if (liveCameraVideo.hidden) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
 
       activeCameraStream = stream;
-      cameraVideo.srcObject = stream;
-      await cameraVideo.play();
-      cameraStatus.hidden = true;
+      liveCameraVideo.srcObject = stream;
+      await liveCameraVideo.play();
+      stageLoading.hidden = true;
+      updateMarkerScale();
+      showToast('Kamera aktif! Posisi marker langsung terlihat — tekan tombol putih untuk jepret.');
     } catch (err) {
+      closeInlineCamera();
       const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
-      cameraStatusMsg.textContent = denied
-        ? 'Izin kamera ditolak di browser. Aktifkan izin kamera atau gunakan Kamera Bawaan HP.'
-        : 'Kamera tidak ditemukan atau sedang dipakai aplikasi lain.';
-      btnRetryNativeCam.hidden = false;
+      showToast(
+        denied
+          ? 'Izin kamera ditolak. Membuka kamera bawaan perangkat...'
+          : 'Kamera live tidak tersedia. Membuka kamera bawaan perangkat...',
+        3500
+      );
+      if (nativeCameraInput) nativeCameraInput.click();
     }
   }
 
-  function openCameraModal() {
-    closeAllPopovers();
-    cameraModal.hidden = false;
-    startCameraStream(cameraFacing);
-  }
-
-  function captureFromCamera() {
-    if (!activeCameraStream || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+  function captureFromInlineCamera() {
+    if (!activeCameraStream || !liveCameraVideo.videoWidth || !liveCameraVideo.videoHeight) {
       showToast('Kamera belum siap.');
       return;
     }
 
-    // Crisp shutter flash animation
     cameraFlash.classList.add('active');
     setTimeout(() => cameraFlash.classList.remove('active'), 110);
 
-    const vw = cameraVideo.videoWidth;
-    const vh = cameraVideo.videoHeight;
+    const vw = liveCameraVideo.videoWidth;
+    const vh = liveCameraVideo.videoHeight;
     const c = document.createElement('canvas');
     c.width = vw;
     c.height = vh;
@@ -3583,11 +3612,10 @@
       ctx.translate(vw, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(cameraVideo, 0, 0, vw, vh);
+    ctx.drawImage(liveCameraVideo, 0, 0, vw, vh);
 
-    if (camAutoTimeToggle && camAutoTimeToggle.checked) {
-      applyDateObjectToMarker(new Date());
-    }
+    // Auto stamp exact capture time
+    applyDateObjectToMarker(new Date());
 
     c.toBlob(
       (blob) => {
@@ -3601,70 +3629,73 @@
         photoImg.onload = () => {
           if (state.currentObjectUrl) URL.revokeObjectURL(state.currentObjectUrl);
           state.currentObjectUrl = url;
-          updateMarkerScale();
+          closeInlineCamera();
           refreshAllMapsAndIcons();
           const orient = state.orientation === 'portrait' ? 'Portrait' : 'Landscape';
-          showToast(`Foto dijepret (${vw}×${vh} • ${orient})! Klik teks untuk edit.`);
+          showToast(`Foto dijepret (${vw}×${vh} • ${orient})! Siap edit / Download.`);
         };
         photoImg.src = url;
-        closeCameraModal();
       },
       'image/jpeg',
       0.95
     );
   }
 
-  if (btnOpenCamera) btnOpenCamera.addEventListener('click', openCameraModal);
-  if (btnCloseCamera) btnCloseCamera.addEventListener('click', closeCameraModal);
-  if (btnCameraCapture) btnCameraCapture.addEventListener('click', captureFromCamera);
+  if (btnOpenCamera) {
+    btnOpenCamera.addEventListener('click', () => {
+      if (activeCameraStream && !liveCameraVideo.hidden) {
+        closeInlineCamera();
+      } else {
+        startInlineCamera(cameraFacing);
+      }
+    });
+  }
+  if (btnCloseCamera) btnCloseCamera.addEventListener('click', closeInlineCamera);
+  if (btnCameraCapture) btnCameraCapture.addEventListener('click', captureFromInlineCamera);
   if (btnCameraFlip) {
     btnCameraFlip.addEventListener('click', () => {
       const nextFacing = cameraFacing === 'environment' ? 'user' : 'environment';
-      startCameraStream(nextFacing);
-    });
-  }
-  if (btnCamToGallery) {
-    btnCamToGallery.addEventListener('click', () => {
-      closeCameraModal();
+      startInlineCamera(nextFacing);
     });
   }
 
-  const triggerNativeCameraFallback = () => {
-    closeCameraModal();
-    if (nativeCameraInput) nativeCameraInput.click();
-  };
-  if (btnNativeCameraFallback) btnNativeCameraFallback.addEventListener('click', triggerNativeCameraFallback);
-  if (btnRetryNativeCam) btnRetryNativeCam.addEventListener('click', triggerNativeCameraFallback);
+  if (btnNativeCameraFallback) {
+    btnNativeCameraFallback.addEventListener('click', () => {
+      closeInlineCamera();
+      if (nativeCameraInput) nativeCameraInput.click();
+    });
+  }
 
   if (nativeCameraInput) {
     nativeCameraInput.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (file) {
-        if (camAutoTimeToggle && camAutoTimeToggle.checked) {
-          applyDateObjectToMarker(new Date());
-        }
+        applyDateObjectToMarker(new Date());
         handleImageFile(file);
       }
       nativeCameraInput.value = '';
     });
   }
 
-  // Keyboard shortcuts while live camera viewfinder is open
+  photoInput.addEventListener('click', () => {
+    if (activeCameraStream) closeInlineCamera();
+  });
+
   window.addEventListener('keydown', (e) => {
-    if (!cameraModal || cameraModal.hidden) return;
+    if (!activeCameraStream || liveCameraVideo.hidden) return;
+    if (document.activeElement && document.activeElement.isContentEditable) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeCameraModal();
+      closeInlineCamera();
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      captureFromCamera();
+      captureFromInlineCamera();
     }
   });
 
-  // Ensure camera releases if user switches away or locks app
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && cameraModal && !cameraModal.hidden) {
-      closeCameraModal();
+    if (document.hidden && activeCameraStream) {
+      closeInlineCamera();
     }
   });
 
